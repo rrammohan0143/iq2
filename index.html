@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>LogIQids Star Explorer — Learnings & 200 Thinksheets (Age 9)</title>
+<style>
+  :root {
+    --bg: #eef4ff;
+    --bg-grad: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 50%, #ede9fe 100%);
+    --panel: #ffffff;
+    --card: #ffffff;
+    --border: #dbeafe;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-soft: #e0e7ff;
+    --green: #10b981;
+    --green-soft: #d1fae5;
+    --green-dark: #047857;
+    --red: #f43f5e;
+    --red-soft: #ffe4e6;
+    --red-dark: #be123c;
+    --amber: #f59e0b;
+    --amber-soft: #fef3c7;
+    --sky: #0ea5e9;
+    --sky-soft: #e0f2fe;
+    --purple: #8b5cf6;
+    --purple-soft: #ede9fe;
+    --shadow: 0 6px 20px rgba(79, 70, 229, 0.08);
+    --radius: 18px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: rgba(79, 70, 229, 0.14);
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-grad);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    min-height: 100%;
+    height: 100%;
+    overflow: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  button, input, select {
+    font-family: inherit;
+    touch-action: manipulation;
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    grid-template-rows: 74px 54px 1fr;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  /* Header */
+  header {
+    grid-column: 1 / -1;
+    background: #ffffff;
+    border-bottom: 2px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    padding-left: max(22px, env(safe-area-inset-left));
+    padding-right: max(22px, env(safe-area-inset-right));
+    gap: 14px;
+    z-index: 25;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .menu-toggle {
+    display: none;
+    border: 2px solid #c7d2fe;
+    background: #eef2ff;
+    color: #312e81;
+    border-radius: 12px;
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 12px; min-width: 0;
+  }
+  .logo {
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #6366f1, #ec4899);
+    display: grid; place-items: center;
+    font-size: 24px;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    font-size: 19px; margin: 0; color: #312e81; font-weight: 800; letter-spacing: 0.2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .brand small {
+    display: block; color: var(--muted); font-size: 12px; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .stats-bar {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  }
+  .pill {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex; align-items: center; gap: 6px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .pill.stars { background: var(--amber-soft); border-color: #fde68a; color: #b45309; }
+  .pill.done { background: var(--green-soft); border-color: #a7f3d0; color: var(--green-dark); }
+  .pill.avg { background: var(--sky-soft); border-color: #bae6fd; color: #0369a1; }
+
+  /* Top Mode Tabs (1st Tab: Learnings, 2nd Tab: Thinksheets) */
+  .top-tabs {
+    grid-column: 1 / -1;
+    background: rgba(255, 255, 255, 0.96);
+    border-bottom: 3px solid #c7d2fe;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 22px;
+    padding-left: max(22px, env(safe-area-inset-left));
+    padding-right: max(22px, env(safe-area-inset-right));
+    z-index: 20;
+    box-shadow: 0 4px 12px rgba(30, 41, 59, 0.04);
+  }
+  .tab-btn {
+    border: 2px solid transparent;
+    background: #f1f5f9;
+    color: #475569;
+    border-radius: 12px;
+    padding: 8px 18px;
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.16s ease;
+  }
+  .tab-btn:hover {
+    background: #e0e7ff;
+    color: #312e81;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    color: #fff;
+    border-color: #4338ca;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+  }
+  .tab-badge {
+    background: rgba(255,255,255,0.22);
+    color: inherit;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 800;
+  }
+  .tab-btn:not(.active) .tab-badge {
+    background: #e2e8f0;
+    color: #334155;
+  }
+
+  .btn {
+    border: 2px solid #cbd5e1;
+    background: #fff;
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 16px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); background: #f1f5f9; }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    color: #fff;
+    border-color: #4338ca;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+  }
+  .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #4338ca, #4f46e5); }
+
+  .btn-green {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    border-color: #047857;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+  }
+  .btn-green:hover:not(:disabled) { background: linear-gradient(135deg, #059669, #047857); }
+
+  .btn-amber {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #fff;
+    border-color: #b45309;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+  }
+
+  .btn-danger {
+    color: var(--red-dark);
+    border-color: #fecdd3;
+    background: #fff1f2;
+  }
+  .btn-danger:hover:not(:disabled) { background: #ffe4e6; }
+
+  /* Sidebar Backdrop */
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.42);
+    z-index: 40;
+    backdrop-filter: blur(2px);
+  }
+  .sidebar-backdrop.open { display: block; }
+
+  /* Sidebar */
+  aside {
+    background: rgba(255, 255, 255, 0.96);
+    border-right: 2px solid #c7d2fe;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    backdrop-filter: blur(6px);
+    min-height: 0;
+  }
+  .sidebar-mobile-head {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-bottom: 2px solid #e2e8f0;
+    background: #eef2ff;
+  }
+  .sidebar-mobile-head strong {
+    font-size: 15px;
+    color: #312e81;
+  }
+  .sidebar-controls {
+    padding: 14px;
+    border-bottom: 2px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sidebar-controls input, .sidebar-controls select {
+    width: 100%;
+    background: #f8fafc;
+    color: var(--text);
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 10px 12px;
+    min-height: 44px;
+    font-size: 16px;
+    font-weight: 600;
+    outline: none;
+  }
+  .sidebar-controls input:focus, .sidebar-controls select:focus {
+    border-color: var(--primary);
+    background: #fff;
+  }
+  .sheet-list {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px;
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sheet-list::-webkit-scrollbar { width: 8px; }
+  .sheet-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+  .sheet-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+    min-height: 52px;
+    border-radius: 12px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    background: #f8fafc;
+    transition: all 0.12s ease;
+    font-size: 13.5px;
+    gap: 8px;
+  }
+  .sheet-item:hover { background: #eef2ff; border-color: #c7d2fe; }
+  .sheet-item.active {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+  }
+  .sheet-item .title { font-weight: 800; color: #1e293b; display: flex; align-items: center; gap: 6px; }
+  .sheet-item .sub { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  .badge {
+    font-size: 11px; font-weight: 800;
+    padding: 4px 10px; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge.lvl1 { background: #dcfce7; color: #166534; }
+  .badge.lvl2 { background: #fef3c7; color: #92400e; }
+  .badge.lvl3 { background: #fae8ff; color: #86198f; }
+  .badge.done { background: var(--sky-soft); color: #0369a1; }
+  .badge.perfect { background: var(--green); color: #fff; }
+  .badge.learned { background: #10b981; color: #fff; }
+
+  /* Main */
+  main {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 24px 32px calc(90px + env(safe-area-inset-bottom));
+    min-height: 0;
+  }
+  main::-webkit-scrollbar { width: 10px; }
+  main::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+
+  /* Animations for Learning Lab */
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-7px); }
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.85); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-6deg); }
+    75% { transform: rotate(6deg); }
+  }
+  @keyframes bounceHop {
+    0% { transform: translateY(0) scale(1); }
+    40% { transform: translateY(-12px) scale(1.08); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.35); }
+    50% { box-shadow: 0 0 0 10px rgba(79, 70, 229, 0); }
+  }
+  .anim-pop { animation: popIn 0.3s ease forwards; }
+  .anim-float { animation: floatY 3s ease-in-out infinite; }
+  .anim-hop { animation: bounceHop 0.45s ease; }
+
+  /* Learnings View Styles */
+  .lesson-wrap {
+    max-width: 960px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .lesson-hero {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #ec4899 100%);
+    color: #fff;
+    border-radius: 22px;
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    box-shadow: 0 10px 28px rgba(79, 70, 229, 0.25);
+    flex-wrap: wrap;
+  }
+  .lesson-hero h2 {
+    margin: 0 0 8px 0;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 0.2px;
+  }
+  .lesson-hero p {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.5;
+    opacity: 0.96;
+    max-width: 580px;
+  }
+  .hero-mascot {
+    width: 96px;
+    height: 96px;
+    background: rgba(255,255,255,0.18);
+    border: 3px solid rgba(255,255,255,0.45);
+    border-radius: 26px;
+    display: grid;
+    place-items: center;
+    font-size: 52px;
+    flex-shrink: 0;
+    animation: floatY 2.8s ease-in-out infinite;
+  }
+
+  .concept-card {
+    background: #fff;
+    border: 2px solid #c7d2fe;
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+  }
+  .concept-card h3 {
+    margin: 0 0 12px 0;
+    font-size: 19px;
+    color: #312e81;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .story-box {
+    background: #f8fafc;
+    border-left: 5px solid #6366f1;
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: #1e293b;
+    margin-bottom: 16px;
+  }
+  .trick-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .trick-pill {
+    background: #eef2ff;
+    border: 2px solid #c7d2fe;
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .trick-pill strong {
+    display: block;
+    color: #3730a3;
+    font-size: 14.5px;
+    margin-bottom: 4px;
+  }
+  .trick-pill span {
+    font-size: 13.5px;
+    color: #334155;
+    line-height: 1.45;
+  }
+
+  /* Interactive Playground Stage */
+  .lab-stage {
+    background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+    border: 3px solid #a5b4fc;
+    border-radius: 20px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+    text-align: center;
+  }
+  .lab-controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+  }
+  .lab-readout {
+    background: #fff;
+    border: 2px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 12px 18px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e293b;
+    max-width: 100%;
+  }
+
+  /* Number Hop Tiles */
+  .hop-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 10px 0;
+  }
+  .hop-tile {
+    min-width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    background: #fff;
+    border: 3px solid #818cf8;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    font-weight: 900;
+    color: #312e81;
+    box-shadow: 0 4px 10px rgba(79,70,229,0.12);
+    transition: transform 0.25s ease, background 0.25s ease;
+  }
+  .hop-tile.secret {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #b45309;
+    cursor: pointer;
+    animation: pulseGlow 1.8s infinite;
+  }
+  .hop-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: #059669;
+  }
+
+  /* Letter Wheel / Shift Cards */
+  .alpha-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: center;
+    max-width: 780px;
+  }
+  .alpha-cell {
+    width: 28px;
+    height: 36px;
+    border-radius: 8px;
+    background: #fff;
+    border: 2px solid #cbd5e1;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 800;
+    color: #334155;
+    transition: all 0.2s ease;
+  }
+  .alpha-cell.src { background: #dbeafe; border-color: #2563eb; color: #1d4ed8; transform: scale(1.12); }
+  .alpha-cell.dst { background: #dcfce7; border-color: #16a34a; color: #15803d; transform: scale(1.12); }
+
+  /* Compass Arena */
+  .compass-arena {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+  .compass-svg {
+    width: 190px;
+    height: 190px;
+  }
+  #compassArrow {
+    transform-origin: 100px 100px;
+    transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* Lineup Kids */
+  .lineup-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-end;
+    padding: 12px 6px;
+  }
+  .kid-chip {
+    width: 48px;
+    height: 60px;
+    border-radius: 14px;
+    background: #fff;
+    border: 2px solid #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    transition: all 0.2s ease;
+  }
+  .kid-chip small { font-size: 11px; font-weight: 800; color: #475569; }
+  .kid-chip.front { background: #dbeafe; border-color: #3b82f6; }
+  .kid-chip.back { background: #fce7f3; border-color: #ec4899; }
+  .kid-chip.hero {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    transform: translateY(-8px) scale(1.12);
+    box-shadow: 0 6px 14px rgba(245, 158, 11, 0.35);
+  }
+
+  /* Mini Quiz Box inside Lesson */
+  .mini-quiz {
+    background: #fffbeb;
+    border: 3px solid #fcd34d;
+    border-radius: var(--radius);
+    padding: 20px 22px;
+  }
+  .mini-quiz h3 { margin: 0 0 8px 0; color: #92400e; font-size: 18px; }
+  .mini-opts {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .mini-opt {
+    background: #fff;
+    border: 2px solid #f59e0b;
+    color: #78350f;
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .mini-opt:hover { background: #fef3c7; transform: translateY(-2px); }
+  .mini-opt.ok { background: #10b981; border-color: #047857; color: #fff; }
+  .mini-opt.bad { background: #f43f5e; border-color: #be123c; color: #fff; }
+  .mini-feedback {
+    margin-top: 10px;
+    font-size: 14.5px;
+    font-weight: 700;
+    min-height: 22px;
+  }
+
+  /* Odd One Out cards */
+  .odd-cards {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .odd-card {
+    width: 112px;
+    height: 112px;
+    border-radius: 18px;
+    background: #fff;
+    border: 3px solid #93c5fd;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #1e3a8a;
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.2s;
+  }
+  .odd-card .ico { font-size: 36px; }
+  .odd-card:hover { transform: translateY(-4px); border-color: #4f46e5; }
+  .odd-card.is-odd { background: #dcfce7; border-color: #16a34a; color: #166534; }
+  .odd-card.nope { background: #ffe4e6; border-color: #e11d48; animation: wiggle 0.3s ease; }
+
+  /* Robot Conveyor */
+  .conveyor {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .conv-box {
+    background: #fff;
+    border: 3px solid #64748b;
+    border-radius: 14px;
+    padding: 12px 16px;
+    min-width: 96px;
+    font-weight: 900;
+    font-size: 16px;
+    color: #0f172a;
+    transition: all 0.3s ease;
+  }
+  .conv-box.lit {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    transform: scale(1.1);
+    box-shadow: 0 6px 16px rgba(245,158,11,0.3);
+  }
+
+  /* Detective Bar Chart */
+  .bars-wrap {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 18px;
+    height: 150px;
+    padding: 10px;
+  }
+  .bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .bar-rect {
+    width: 52px;
+    border-radius: 12px 12px 4px 4px;
+    background: linear-gradient(180deg, #6366f1, #4f46e5);
+    transition: height 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 6px;
+    font-size: 20px;
+  }
+
+  /* Thinksheet View Styles */
+  .sheet-header {
+    background: #fff;
+    border: 2px solid #c7d2fe;
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+    max-width: 920px;
+  }
+  .sheet-header h2 {
+    margin: 0 0 6px 0; font-size: 22px; color: #312e81; font-weight: 800;
+  }
+  .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag {
+    font-size: 12px; padding: 4px 10px; border-radius: 999px;
+    font-weight: 700; background: #eef2ff; color: #4338ca;
+  }
+  .tag.d1 { background: #dcfce7; color: #166534; }
+  .tag.d2 { background: #fef3c7; color: #92400e; }
+  .tag.d3 { background: #fae8ff; color: #86198f; }
+
+  .timer-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .timer {
+    font-family: "Consolas", monospace;
+    font-size: 18px; font-weight: 800;
+    background: #f1f5f9;
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 2px solid #cbd5e1;
+    color: #334155;
+  }
+
+  .progress-bar-card {
+    max-width: 920px;
+    background: #fff;
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .q-dots { display: flex; gap: 8px; flex-wrap: wrap; }
+  .q-dot {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: #f1f5f9; border: 2px solid #cbd5e1;
+    display: grid; place-items: center;
+    font-size: 13px; font-weight: 800; color: #64748b;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .q-dot.answered { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+  .q-dot.ok { background: var(--green); border-color: var(--green-dark); color: #fff; }
+  .q-dot.bad { background: var(--red); border-color: var(--red-dark); color: #fff; }
+
+  .result-banner {
+    display: none;
+    max-width: 920px;
+    background: linear-gradient(135deg, #ecfdf5, #eff6ff);
+    border: 3px solid var(--green);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    box-shadow: var(--shadow);
+  }
+  .result-banner.show { display: flex; }
+  .result-score { font-size: 28px; font-weight: 900; color: var(--green-dark); }
+  .result-stars { font-size: 22px; letter-spacing: 2px; }
+
+  .questions-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 920px;
+  }
+  .q-card {
+    background: var(--card);
+    border: 2px solid #e2e8f0;
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    scroll-margin-top: 20px;
+  }
+  .q-card.correct { border-color: var(--green); background: #f8fffa; }
+  .q-card.wrong { border-color: var(--red); background: #fffafb; }
+
+  .q-top {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px; gap: 10px; flex-wrap: wrap;
+  }
+  .q-num {
+    font-size: 13px; font-weight: 800; color: var(--primary);
+    background: var(--primary-soft);
+    padding: 4px 12px; border-radius: 999px;
+  }
+  .q-cat {
+    font-size: 12px; font-weight: 700; color: #475569;
+    background: #f1f5f9; padding: 4px 10px; border-radius: 999px;
+  }
+  .q-text {
+    font-size: 16.5px; font-weight: 600; line-height: 1.55; margin-bottom: 14px;
+    white-space: pre-line;
+    color: #0f172a;
+  }
+  .q-visual {
+    background: #f8fafc;
+    border: 2px dashed #93c5fd;
+    border-radius: 12px;
+    padding: 12px 18px;
+    margin-bottom: 16px;
+    font-family: "Consolas", "Segoe UI", monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e3a8a;
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    letter-spacing: 0.6px;
+    white-space: pre-line;
+  }
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .opt-btn {
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    color: #0f172a;
+    border-radius: 14px;
+    padding: 14px 15px;
+    min-height: 54px;
+    text-align: left;
+    font-size: 15.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.12s ease;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: #eef2ff;
+    transform: translateY(-1px);
+  }
+  .opt-letter {
+    width: 32px; height: 32px; border-radius: 10px;
+    background: #fff; border: 2px solid #cbd5e1;
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 13.5px; color: #475569;
+    flex-shrink: 0;
+  }
+  .opt-btn.selected {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .opt-btn.selected .opt-letter {
+    background: var(--primary); color: #fff; border-color: var(--primary);
+  }
+  .opt-btn.is-correct {
+    border-color: var(--green) !important;
+    background: var(--green-soft) !important;
+    color: #064e3b !important;
+  }
+  .opt-btn.is-correct .opt-letter {
+    background: var(--green) !important; color: #fff !important; border-color: var(--green-dark) !important;
+  }
+  .opt-btn.is-wrong {
+    border-color: var(--red) !important;
+    background: var(--red-soft) !important;
+    color: #881337 !important;
+  }
+  .opt-btn.is-wrong .opt-letter {
+    background: var(--red) !important; color: #fff !important; border-color: var(--red-dark) !important;
+  }
+  .opt-btn:disabled { cursor: default; }
+
+  .explain-box {
+    display: none;
+    margin-top: 14px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    background: #f0fdf4;
+    border: 2px solid #86efac;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: #14532d;
+    font-weight: 500;
+  }
+  .explain-box.show { display: block; }
+  .explain-box.wrong-exp {
+    background: #fff1f2;
+    border-color: #fda4af;
+    color: #881337;
+  }
+  .explain-box strong { font-weight: 800; }
+
+  .action-footer {
+    max-width: 920px;
+    margin-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 16px 20px;
+    background: #fff;
+    border: 2px solid #e2e8f0;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .footer-nav { display: flex; gap: 10px; }
+  .footer-submit { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    html, body {
+      height: auto;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      padding: 10px max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .top-tabs {
+      position: sticky;
+      top: 66px;
+      padding: 8px 14px;
+      overflow-x: auto;
+    }
+    .menu-toggle { display: inline-flex; }
+    .brand-row { flex: 1 1 auto; }
+    .stats-bar { width: 100%; justify-content: flex-start; gap: 8px; }
+    aside {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: min(330px, 86vw);
+      z-index: 50;
+      transform: translateX(-105%);
+      transition: transform 0.22s ease;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.25);
+      border-right: 2px solid #c7d2fe;
+      padding-top: env(safe-area-inset-top);
+    }
+    aside.open { transform: translateX(0); }
+    .sidebar-mobile-head { display: flex; }
+    main {
+      overflow: visible;
+      padding: 16px max(14px, env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    }
+    .sheet-header, .progress-bar-card, .result-banner, .questions-wrap, .action-footer, .lesson-wrap {
+      max-width: 100%;
+    }
+    .action-footer {
+      position: sticky;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      z-index: 15;
+      border-color: #c7d2fe;
+      box-shadow: 0 -4px 20px rgba(30, 41, 59, 0.12);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .brand h1 { font-size: 16px; }
+    .brand small { font-size: 11px; }
+    .logo { width: 38px; height: 38px; font-size: 20px; border-radius: 12px; }
+    .pill { padding: 5px 10px; font-size: 12px; }
+    .btn { padding: 10px 12px; font-size: 13.5px; }
+    .tab-btn { padding: 8px 12px; font-size: 13.5px; }
+    .lesson-hero { padding: 18px; }
+    .lesson-hero h2 { font-size: 21px; }
+    .hero-mascot { width: 72px; height: 72px; font-size: 38px; }
+    .options-grid { grid-template-columns: 1fr; }
+    .action-footer { flex-direction: column; align-items: stretch; padding: 12px 14px; gap: 10px; }
+    .footer-nav { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+    .footer-submit { width: 100%; flex-direction: column; align-items: stretch; gap: 6px; }
+    #btnSubmit { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="app">
+  <header>
+    <div class="brand-row">
+      <button type="button" class="menu-toggle" id="btnMenu" aria-label="Open menu">☰</button>
+      <div class="brand">
+        <div class="logo">🧠</div>
+        <div style="min-width:0;">
+          <h1>LogIQids Star Explorer</h1>
+          <small>Interactive Learnings + 200 Thinksheets • Age 9 (Grade 3–4)</small>
+        </div>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <div class="pill stars">⭐ Stars: <strong id="statStars">0</strong></div>
+      <div class="pill done">✅ Sheets: <strong id="statDone">0 / 200</strong></div>
+      <div class="pill avg">🎓 Learned: <strong id="statLearned">0 / 10</strong></div>
+      <button type="button" class="btn btn-danger" id="btnResetAll">Reset</button>
+    </div>
+  </header>
+
+  <!-- 1st Tab: Learnings | 2nd Tab: Thinksheets -->
+  <nav class="top-tabs" aria-label="Main Navigation">
+    <button type="button" class="tab-btn active" id="tabLearnings">
+      🎓 Learnings & Lessons <span class="tab-badge">10 Topics</span>
+    </button>
+    <button type="button" class="tab-btn" id="tabWorksheets">
+      📝 200 Thinksheets <span class="tab-badge">Practice</span>
+    </button>
+  </nav>
+
+  <aside id="sidebar">
+    <div class="sidebar-mobile-head">
+      <strong id="sidebarMobileTitle">🎓 10 Concept Lessons</strong>
+      <button type="button" class="btn" id="btnCloseMenu" style="min-height:38px; padding:6px 12px;">✕ Close</button>
+    </div>
+
+    <!-- Learnings Sidebar Controls -->
+    <div class="sidebar-controls" id="learnControls">
+      <div style="font-size:13px; font-weight:800; color:#312e81; padding:4px 2px;">
+        Choose a Concept to Master! 🚀
+      </div>
+      <div style="font-size:12px; color:#64748b; line-height:1.4;">
+        Every Thinksheet uses these 10 superpowers. Play with the animations, try the mini-quiz, and earn badges!
+      </div>
+    </div>
+
+    <!-- Worksheets Sidebar Controls -->
+    <div class="sidebar-controls" id="sheetControls" style="display:none;">
+      <input type="text" id="searchInput" placeholder="🔍 Find sheet # or topic..." />
+      <select id="filterSelect">
+        <option value="all">All 200 Thinksheets</option>
+        <option value="pending">Not Done Yet</option>
+        <option value="done">Completed</option>
+        <option value="d1">Level 1: Explorer (1–60)</option>
+        <option value="d2">Level 2: Champion (61–140)</option>
+        <option value="d3">Level 3: International (141–200)</option>
+      </select>
+    </div>
+
+    <div class="sheet-list" id="sidebarList"></div>
+  </aside>
+
+  <main id="mainArea">
+    <!-- LEARNINGS VIEW (1st Tab - Default on Load) -->
+    <section id="learningsView" class="lesson-wrap"></section>
+
+    <!-- WORKSHEETS VIEW (2nd Tab) -->
+    <section id="worksheetsView" style="display:none;">
+      <div class="sheet-header">
+        <div>
+          <h2 id="sheetTitle">Thinksheet #1</h2>
+          <div class="tags" id="sheetTags"></div>
+        </div>
+        <div class="timer-box">
+          <div class="timer" id="timerDisplay">⏱️ 00:00</div>
+          <button type="button" class="btn btn-primary" id="btnRetake" style="display:none;">🔄 Try Again</button>
+        </div>
+      </div>
+
+      <div class="progress-bar-card">
+        <div style="font-size:13px; font-weight:700; color:#475569;">Jump to question:</div>
+        <div class="q-dots" id="qDots"></div>
+        <div style="font-size:13px; font-weight:800; color:var(--primary);" id="ansProgressText">0 / 10 Answered</div>
+      </div>
+
+      <div class="result-banner" id="resultBanner">
+        <div>
+          <div style="font-size:13px; font-weight:700; color:#475569;">Awesome Effort! Your Score:</div>
+          <div class="result-score" id="resultScore">0 / 10</div>
+          <div class="result-stars" id="resultStars"></div>
+        </div>
+        <div id="resultMsg" style="font-size:14.5px; font-weight:600; max-width:440px; color:#1e293b;"></div>
+        <button type="button" class="btn btn-green" id="btnNextAfterSubmit">Next Thinksheet →</button>
+      </div>
+
+      <div class="questions-wrap" id="questionsWrap"></div>
+
+      <div class="action-footer">
+        <div class="footer-nav">
+          <button type="button" class="btn" id="btnPrev">← Previous</button>
+          <button type="button" class="btn" id="btnNext">Next →</button>
+        </div>
+        <div class="footer-submit">
+          <span id="submitHint" style="font-size:13px; font-weight:600; color:var(--muted);"></span>
+          <button type="button" class="btn btn-green" id="btnSubmit">🚀 Submit & Check Answers</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  // ===========================
+  // 1. LEARNING LESSONS DATA (10 Categories matching the 10 Thinksheet Generators)
+  // ===========================
+  const LESSONS = [
+    {
+      id: 0,
+      icon: "🔢",
+      title: "Number Series",
+      tagline: "Become a Pattern Detective and spot the secret jump!",
+      heroDesc: "Numbers love playing hide-and-seek! When you look at the gap (jump) between numbers, the secret rule pops right out.",
+      story: "Imagine a frog named <strong>Hoppy</strong> jumping on lily pads: <strong>5 → 9 → 13 → 17 → ?</strong>. Hoppy jumps <strong>+4</strong> every single time! Sometimes the frog jumps bigger each turn (+2, +3, +4…), or there are <em>two frogs</em> taking turns!",
+      tricks: [
+        { title: "Trick 1: Same Jump", desc: "Subtract neighbor numbers. If every gap is +5, just add +5 to the last number!" },
+        { title: "Trick 2: Growing Jump", desc: "Look at the jumps themselves: +2, +3, +4, +5... the next jump grows by +1!" },
+        { title: "Trick 3: Multiply + Add", desc: "If numbers grow super fast, try ×2 then +1 or +2!" },
+        { title: "Trick 4: Two Patterns", desc: "If numbers go UP, DOWN, UP, DOWN — check spots 1, 3, 5 separately from 2, 4, 6!" }
+      ],
+      labId: "series",
+      miniQ: {
+        prompt: "What comes next?  3,  6,  11,  18,  ?",
+        hint: "Check the jumps: +3, +5, +7, ...",
+        options: ["25", "27", "28", "30"],
+        answer: 1,
+        exp: "The jumps are odd numbers going up by 2: +3, +5, +7, so the next jump is +9! 18 + 9 = 27."
+      }
+    },
+    {
+      id: 1,
+      icon: "🔐",
+      title: "Secret Code",
+      tagline: "Crack spy messages by shifting the alphabet!",
+      heroDesc: "Every letter has a best friend a few steps ahead in the alphabet. Count the shift once, and you can decode ANY spy word!",
+      story: "Spies love shifting letters! If the shift is <strong>+2</strong>, then <strong>A</strong> turns into <strong>C</strong>, <strong>B</strong> turns into <strong>D</strong>, and <strong>CAT</strong> turns into <strong>ECV</strong>! And when you pass <strong>Z</strong>, you wrap right back around to <strong>A</strong>!",
+      tricks: [
+        { title: "Trick 1: Test the 1st Letter", desc: "Compare the first letter of the word and its code to find the shift (+1, +2, +3...)." },
+        { title: "Trick 2: Double-Check Letter 2", desc: "Make sure the second letter uses the exact same jump!" },
+        { title: "Trick 3: Wrap Around Z", desc: "After Z comes A, B, C! Like a circle of letters." },
+        { title: "Trick 4: Fingers Work Great", desc: "Touch the starting letter and count hops out loud so you never miss by 1." }
+      ],
+      labId: "code",
+      miniQ: {
+        prompt: "If DOG is coded as EPH (+1), how is CAT coded?",
+        hint: "Move C, A, and T forward by 1 letter each!",
+        options: ["DBU", "DBS", "ECU", "BZS"],
+        answer: 0,
+        exp: "C→D, A→B, T→U! So CAT becomes DBU."
+      }
+    },
+    {
+      id: 2,
+      icon: "🧐",
+      title: "Odd One Out",
+      tagline: "Spot the cheeky imposter hiding in the group!",
+      heroDesc: "Three things always share a secret team rule (like 'all are prime numbers' or 'all are 2D shapes'). One is an imposter!",
+      story: "Picture a party with <strong>Square, Rectangle, Rhombus</strong>, and <strong>Cube</strong>. Square, Rectangle, and Rhombus are flat 2D shapes drawn on paper. <strong>Cube</strong> popped into 3D! Bye-bye, imposter Cube!",
+      tricks: [
+        { title: "Check Math Clues", desc: "Are 3 of them even? Multiples of 5? Squares (16, 25, 36)? Prime numbers?" },
+        { title: "Check 2D vs 3D", desc: "Flat shapes (Square, Circle) vs solid objects (Cube, Sphere)." },
+        { title: "Check What They Measure", desc: "Length (m, cm, km) vs Weight (kg, g) vs Time (sec, min)." },
+        { title: "Check Letter Jumps", desc: "ACE (+2,+2) and BDF (+2,+2) match, while DGH (+3,+1) sneaks in!" }
+      ],
+      labId: "odd",
+      miniQ: {
+        prompt: "Which number is the Odd One Out?  16,  25,  36,  42",
+        hint: "Think about multiplication twins: 4×4, 5×5, 6×6...",
+        options: ["16", "25", "36", "42"],
+        answer: 3,
+        exp: "16 (4×4), 25 (5×5), and 36 (6×6) are square numbers. 42 is NOT a square number!"
+      }
+    },
+    {
+      id: 3,
+      icon: "🧭",
+      title: "Direction Sense",
+      tagline: "Spin your compass and never get lost again!",
+      heroDesc: "Remember 'Never Eat Soggy Waffles' (North → East → South → West going clockwise). Every RIGHT turn spins you 90° clockwise!",
+      story: "Stand up like an explorer! Face <strong>North (up)</strong>. Turn <strong>RIGHT</strong> (clockwise) → now you face <strong>East</strong>! Turn <strong>LEFT</strong> (counter-clockwise) → back to <strong>North</strong>!",
+      tricks: [
+        { title: "N-E-S-W Clockwise", desc: "North (12 o'clock), East (3), South (6), West (9)." },
+        { title: "RIGHT = Clockwise", desc: "Follow the clock hands: N → E → S → W → N." },
+        { title: "LEFT = Backward", desc: "Go against the clock: N → W → S → E → N." },
+        { title: "Cancel Opposites!", desc: "A RIGHT turn followed by a LEFT turn cancels out — you face the same way!" }
+      ],
+      labId: "direction",
+      miniQ: {
+        prompt: "Maya faces South. She turns RIGHT once. Which way is she facing now?",
+        hint: "Clockwise from South (6 o'clock) goes to 9 o'clock!",
+        options: ["North", "East", "West", "South"],
+        answer: 2,
+        exp: "Going clockwise (N → E → S → W), one RIGHT turn from South brings Maya to West!"
+      }
+    },
+    {
+      id: 4,
+      icon: "🏅",
+      title: "Ranking & Lines",
+      tagline: "Master the 'Don't Count Me Twice!' superpower!",
+      heroDesc: "When someone tells you their spot from the FRONT and from the BACK, they accidentally got counted in BOTH numbers!",
+      story: "Imagine <strong>5 kids</strong> in a line. Leo is in the middle: <strong>3rd from the front</strong> AND <strong>3rd from the back</strong>. Does 3 + 3 = 6 kids? NO! We counted Leo twice, so we subtract 1: <strong>3 + 3 − 1 = 5 kids!</strong>",
+      tricks: [
+        { title: "Find Total Kids", desc: "Total = (Front + Back) − 1. Always subtract 1 so the hero isn't counted twice!" },
+        { title: "Find Spot From Back", desc: "Back = (Total − Front) + 1. Always add 1 back at the end!" },
+        { title: "Draw Dots!", desc: "For small numbers, draw ○ ○ ★ ○ ○ to SEE it with your eyes!" }
+      ],
+      labId: "ranking",
+      miniQ: {
+        prompt: "Rohan is 6th from the front and 4th from the back. How many kids are in the line?",
+        hint: "Use Total = (Front + Back) − 1!",
+        options: ["8", "9", "10", "11"],
+        answer: 1,
+        exp: "(6 + 4) − 1 = 9 kids! Subtracting 1 removes the double-count of Rohan."
+      }
+    },
+    {
+      id: 5,
+      icon: "⏰",
+      title: "Clocks & Calendars",
+      tagline: "Jump across days and minutes using the Magic 7!",
+      heroDesc: "Every 7 days brings you right back to the SAME day of the week. For clocks, 60 minutes = 1 full hour!",
+      story: "Suppose today is <strong>Monday</strong>. Jump <strong>7 days</strong> → still Monday! Jump <strong>14 days</strong> → still Monday! So for <strong>10 days</strong>, ignore the 7 (remainder 3) and just hop <strong>3 days forward</strong>: Tue, Wed, <strong>Thursday!</strong>",
+      tricks: [
+        { title: "Calendar Shortcut: ÷ 7", desc: "Divide the extra days by 7 and ONLY count the remainder forward!" },
+        { title: "Same Day Every Week", desc: "Day +7, +14, +21, +28 always land on the exact same weekday." },
+        { title: "Clock Rule: 60 Min = 1 Hr", desc: "Turn 75 mins into 1 hr 15 min before adding to the start time!" }
+      ],
+      labId: "clock",
+      miniQ: {
+        prompt: "If today is Tuesday, what day will it be in 15 days?",
+        hint: "14 is 2 full weeks (Tuesday again). Add just 1 extra day!",
+        options: ["Monday", "Tuesday", "Wednesday", "Thursday"],
+        answer: 2,
+        exp: "15 ÷ 7 leaves remainder 1. Counting 1 day after Tuesday gives Wednesday!"
+      }
+    },
+    {
+      id: 6,
+      icon: "✨",
+      title: "Magic Operators",
+      tagline: "Unlock secret math buttons like ★ and #!",
+      heroDesc: "In puzzle land, a weird symbol like ★ doesn't mean regular plus or times — it's a SECRET recipe waiting for you to crack it!",
+      story: "If a wizard says <strong>2 ★ 3 = 7</strong> and <strong>4 ★ 5 = 21</strong>, test recipes! Try multiplying first: 2×3 = 6 (so close to 7! just +1!). Check 4×5 = 20 (+1 = 21!). BOOM — the secret recipe is <strong>(a × b) + 1</strong>!",
+      tricks: [
+        { title: "Step 1: Multiply First", desc: "Is the answer bigger than a+b? Try a×b and see how much is left over!" },
+        { title: "Step 2: Add Then Double", desc: "Check if (a + b) × 2 matches both clues." },
+        { title: "Step 3: Test Both Clues", desc: "Your secret recipe MUST work on Clue 1 AND Clue 2 before you solve the question!" }
+      ],
+      labId: "operator",
+      miniQ: {
+        prompt: "If  a # b  means  (a + b) × 2, what is  3 # 4 ?",
+        hint: "Add 3 + 4 first, then multiply by 2!",
+        options: ["11", "12", "14", "24"],
+        answer: 2,
+        exp: "(3 + 4) × 2 = 7 × 2 = 14!"
+      }
+    },
+    {
+      id: 7,
+      icon: "⚖️",
+      title: "Balance Puzzles",
+      tagline: "Weigh stars and circles like a math wizard!",
+      heroDesc: "When you have two clues with symbols, subtract the SMALL clue from the BIG clue to watch extra symbols vanish!",
+      story: "Look at these two clues:<br/>Clue 1: <strong>★ + ★ + ● = 14</strong><br/>Clue 2: <strong>★ + ● = 9</strong><br/>Cover up one ★ and one ● from Clue 1 (that equals 9!). Only one ★ is left: <strong>14 − 9 = 5!</strong>",
+      tricks: [
+        { title: "Subtract Matching Twins", desc: "If both clues share ★ + ●, subtract them so only ONE symbol stays!" },
+        { title: "Plug It Back In", desc: "Once you know ★ = 5, put 5 into ★ + ● = 9 to easily find ● = 4!" },
+        { title: "Always Check!", desc: "Test your numbers back in Clue 1 to make sure it adds up right." }
+      ],
+      labId: "balance",
+      miniQ: {
+        prompt: "★ + ★ + ● = 16  and  ★ + ● = 10.  What is ★ ?",
+        hint: "Subtract the bottom clue from the top clue!",
+        options: ["4", "5", "6", "8"],
+        answer: 2,
+        exp: "Removing (★ + ● = 10) leaves just one ★ = 16 − 10 = 6!"
+      }
+    },
+    {
+      id: 8,
+      icon: "🤖",
+      title: "Robot Algorithm",
+      tagline: "Think like a computer programmer step by step!",
+      heroDesc: "Robots NEVER skip steps or guess! They feed a number X into Step 1, take the brand-new answer into Step 2, and keep going to the end.",
+      story: "Our robot <strong>Beep-Boop</strong> grabs <strong>X = 3</strong>. Machine 1 says <strong>(+4)</strong> → Beep-Boop holds <strong>7</strong>! Machine 2 says <strong>(×2)</strong> → now <strong>14</strong>! Machine 3 says <strong>(−1)</strong> → out pops <strong>13!</strong>",
+      tricks: [
+        { title: "Update X Every Step", desc: "Write down the NEW number after each box so your brain doesn't lose track." },
+        { title: "Strictly Left-to-Right", desc: "Follow the arrow order 1 → 2 → 3 → 4, even if × is after +!" },
+        { title: "Watch the Signs", desc: "Double-check whether a step says + (add), − (subtract), or × (multiply)." }
+      ],
+      labId: "robot",
+      miniQ: {
+        prompt: "Start X = 4  →  (+2)  →  (×3)  →  (−5)  →  ?",
+        hint: "4+2=6, then 6×3=18, then 18−5=?",
+        options: ["11", "13", "15", "17"],
+        answer: 1,
+        exp: "4 + 2 = 6  →  6 × 3 = 18  →  18 − 5 = 13!"
+      }
+    },
+    {
+      id: 9,
+      icon: "🕵️",
+      title: "Logic Detective",
+      tagline: "Stack the clues to solve who is tallest or fastest!",
+      heroDesc: "Don't try to hold 4 names in your head at once! Put them in a line from BIGGEST to SMALLEST as you read each clue.",
+      story: "Clue: 'Leo is taller than Sam. Maya is shorter than Sam. Zara is taller than Leo.' Build your tower one brick at a time: <strong>Zara > Leo > Sam > Maya</strong>. Now ANY question is super easy!",
+      tricks: [
+        { title: "Use > or Draw Bars", desc: "Draw short/tall stick figures or write A > B > C." },
+        { title: "Glue Middle Clues", desc: "'Between A and B' means A — X — B." },
+        { title: "Read the Question Twice!", desc: "Check if it asks for TALLEST, SHORTEST, 1st, or 2nd!" }
+      ],
+      labId: "detective",
+      miniQ: {
+        prompt: "Aarav > Maya,  Maya > Diya,  Kabir > Aarav. Who is the SHORTEST?",
+        hint: "Line them up from tallest to shortest: Kabir > Aarav > Maya > Diya.",
+        options: ["Kabir", "Aarav", "Maya", "Diya"],
+        answer: 3,
+        exp: "In order from tallest to shortest: Kabir > Aarav > Maya > Diya. Diya is the shortest!"
+      }
+    }
+  ];
+
+  // ===========================
+  // 2. SHARED PRNG & WORKSHEET GENERATORS
+  // ===========================
+  function mulberry32(a) {
+    return function() {
+      let t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const randInt = (rng, min, max) => Math.floor(rng() * (max - min + 1)) + min;
+  const pick = (rng, arr) => arr[randInt(rng, 0, arr.length - 1)];
+  function shuffle(rng, arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function makeNumOptions(rng, correct, spread = 4, minVal = 1) {
+    const set = new Set([correct]);
+    let guard = 0;
+    while (set.size < 4 && guard < 200) {
+      guard++;
+      const delta = randInt(rng, 1, spread) * (rng() < 0.5 ? 1 : -1);
+      const cand = correct + delta;
+      if (cand >= minVal && cand !== correct) set.add(cand);
+    }
+    let fallback = Math.max(minVal, correct + 1);
+    while (set.size < 4) set.add(fallback++);
+    const arr = shuffle(rng, Array.from(set).map(String));
+    return { options: arr, answer: arr.indexOf(String(correct)) };
+  }
+  function makeTextOptions(rng, correct, distractors) {
+    const uniqueDist = [];
+    const seen = new Set([correct]);
+    for (const d of distractors) {
+      if (!seen.has(d)) { seen.add(d); uniqueDist.push(d); }
+    }
+    const chosen = shuffle(rng, uniqueDist).slice(0, 3);
+    const arr = shuffle(rng, [correct, ...chosen]);
+    return { options: arr, answer: arr.indexOf(correct) };
+  }
+
+  const NAMES = ["Aarav", "Maya", "Liam", "Diya", "Noah", "Zara", "Kabir", "Sia", "Arjun", "Elena", "Rohan", "Nisha", "Leo", "Anaya", "Sam"];
+  const WORDS_5 = ["TRAIN", "BRAIN", "PLANT", "SMART", "CLOUD", "LIGHT", "BRAVE", "CLOCK", "STONE", "GLOBE", "MAGIC", "TIGER"];
+  const WORDS_6 = ["PLANET", "ORANGE", "GARDEN", "CASTLE", "ROCKET", "BRIDGE", "SILVER", "PUZZLE", "FOREST", "STREAM", "WINTER", "NATURE"];
+
+  const generators = [
+    (rng, lvl) => {
+      const type = randInt(rng, 0, lvl === 1 ? 1 : 3);
+      let seq = [], ans, exp;
+      if (type === 0) {
+        const start = randInt(rng, 4, 25);
+        const step = randInt(rng, 3, 6 + lvl * 2);
+        seq = [start, start + step, start + 2*step, start + 3*step, start + 4*step];
+        ans = start + 5*step;
+        exp = `Every number goes up by +${step}. So ${seq[4]} + ${step} = ${ans}.`;
+      } else if (type === 1) {
+        const start = randInt(rng, 2, 12);
+        let d = randInt(rng, 2, 4);
+        const inc = randInt(rng, 1, 3);
+        seq = [start];
+        for (let i = 0; i < 4; i++) { seq.push(seq[i] + d); d += inc; }
+        ans = seq[4] + d;
+        exp = `The jump gets bigger by +${inc} each time. The next jump is +${d}, so ${seq[4]} + ${d} = ${ans}.`;
+      } else if (type === 2) {
+        const a = randInt(rng, 2, 5), b = randInt(rng, 1, 4);
+        seq = [a];
+        for (let i = 0; i < 4; i++) seq.push(seq[i] * 2 + b);
+        ans = seq[4] * 2 + b;
+        exp = `Hidden rule: Multiply by 2, then add ${b}. (${seq[4]} × 2) + ${b} = ${ans}.`;
+      } else {
+        const startA = randInt(rng, 5, 18), stepA = randInt(rng, 4, 8);
+        const startB = randInt(rng, 35, 55), stepB = randInt(rng, 2, 5);
+        seq = [startA, startB, startA + stepA, startB - stepB, startA + 2*stepA];
+        ans = startB - 2*stepB;
+        exp = `Two alternating patterns! Positions 1, 3, 5 go +${stepA}. Positions 2, 4, 6 go −${stepB}. So ${startB - stepB} − ${stepB} = ${ans}.`;
+      }
+      const o = makeNumOptions(rng, ans, lvl === 3 ? 6 : 4, 1);
+      return { cat: "🔢 Number Series", text: "Find the missing number that completes the pattern:", visual: seq.join("  ,  ") + "  ,  ?", options: o.options, answer: o.answer, exp };
+    },
+    (rng, lvl) => {
+      const pool = lvl === 1 ? WORDS_5 : WORDS_6;
+      const word = pick(rng, pool);
+      const shift = randInt(rng, 1, lvl === 1 ? 2 : 4);
+      const encode = (w, s) => w.split("").map(c => String.fromCharCode(((c.charCodeAt(0) - 65 + s) % 26) + 65)).join("");
+      const encoded = encode(word, shift);
+      const target = pick(rng, pool.filter(w => w !== word));
+      const ans = encode(target, shift);
+      const dist = [encode(target, shift + 1), encode(target, (shift + 25) % 26 || 2), encode(target, shift + 2), encode(target, shift + 3)];
+      const o = makeTextOptions(rng, ans, dist);
+      return { cat: "🔐 Secret Code", text: `In a secret code, ${word} is written as ${encoded}. Using the exact same rule, how is ${target} written?`, visual: `${word}  →  ${encoded}\n${target}  →  ?`, options: o.options, answer: o.answer, exp: `Each letter moves forward by +${shift} spot(s) in the alphabet (A→${encode("A", shift)}). Doing +${shift} to ${target} gives ${ans}.` };
+    },
+    (rng, lvl) => {
+      const sets = [
+        { q: ["16", "25", "36"], odd: "42", exp: "16 (4×4), 25 (5×5), and 36 (6×6) are square numbers. 42 is not." },
+        { q: ["11", "13", "17"], odd: "21", exp: "11, 13, and 17 are prime numbers. 21 can be divided by 3 and 7." },
+        { q: ["24", "36", "48"], odd: "38", exp: "24, 36, and 48 are multiples of 6. 38 is not." },
+        { q: ["Mars", "Venus", "Saturn"], odd: "Moon", exp: "Mars, Venus, and Saturn are planets. The Moon is a natural satellite." },
+        { q: ["Square", "Rectangle", "Rhombus"], odd: "Cube", exp: "Square, Rectangle, and Rhombus are flat 2D shapes. A Cube is a 3D solid." },
+        { q: ["Kilometer", "Centimeter", "Meter"], odd: "Kilogram", exp: "Kilometer, Centimeter, and Meter measure length. Kilogram measures weight." },
+        { q: ["ACE", "BDF", "CEG"], odd: "DGH", exp: "ACE, BDF, and CEG each jump +2, +2 letters. DGH jumps +3, +1." },
+        { q: ["135", "246", "357"], odd: "469", exp: "In 135, 246, and 357, each digit goes up by +2. In 469, it goes +2 then +3." },
+        { q: ["Triangle", "Pentagon", "Hexagon"], odd: "Circle", exp: "Triangle, Pentagon, and Hexagon have straight sides. A Circle is curved." },
+        { q: ["10", "20", "35"], odd: "22", exp: "10, 20, and 35 are multiples of 5. 22 is not." }
+      ];
+      const g = pick(rng, sets);
+      const arr = shuffle(rng, [...g.q, g.odd]);
+      return { cat: "🧐 Odd One Out", text: "Which ONE does NOT belong with the others?", visual: null, options: arr, answer: arr.indexOf(g.odd), exp: g.exp };
+    },
+    (rng, lvl) => {
+      const name = pick(rng, NAMES);
+      const d1 = randInt(rng, 4, 12), d2 = randInt(rng, 3, 9), d3 = randInt(rng, 2, 7);
+      const dirs = ["North", "East", "South", "West"];
+      const startIdx = randInt(rng, 0, 3);
+      const turn1 = rng() < 0.5 ? 1 : 3, turn2 = rng() < 0.5 ? 1 : 3;
+      const midIdx = (startIdx + turn1) % 4, finalIdx = (midIdx + turn2) % 4;
+      const t1Name = turn1 === 1 ? "right" : "left", t2Name = turn2 === 1 ? "right" : "left";
+      const o = makeTextOptions(rng, dirs[finalIdx], dirs);
+      return { cat: "🧭 Direction Sense", text: `${name} walks ${d1} m ${dirs[startIdx]}, turns ${t1Name} and walks ${d2} m, then turns ${t2Name} and walks ${d3} m. Which direction is ${name} facing now?`, visual: `Start: ${dirs[startIdx]}  →  Turn ${t1Name}  →  Turn ${t2Name}`, options: o.options, answer: o.answer, exp: `Facing ${dirs[startIdx]}, turning ${t1Name} faces ${dirs[midIdx]}. Then turning ${t2Name} faces ${dirs[finalIdx]}.` };
+    },
+    (rng, lvl) => {
+      const name = pick(rng, NAMES);
+      const left = randInt(rng, 4, 14 + lvl * 2), right = randInt(rng, 4, 14 + lvl * 2);
+      const total = left + right - 1;
+      if (rng() < 0.5) {
+        const o = makeNumOptions(rng, total, 3, 5);
+        return { cat: "🏅 Ranking & Lines", text: `In a line of kids, ${name} is ${left}th from the front and ${right}th from the back. How many kids are in the line altogether?`, visual: null, options: o.options, answer: o.answer, exp: `Total = (${left} + ${right}) − 1 = ${total}. We subtract 1 so ${name} isn't counted twice!` };
+      } else {
+        const ans = total - left + 1;
+        const o = makeNumOptions(rng, ans, 3, 2);
+        return { cat: "🏅 Ranking & Lines", text: `There are ${total} kids in a row. If ${name} is ${left}th from the left end, what is ${name}'s spot from the right end?`, visual: null, options: o.options, answer: o.answer, exp: `Spot from right = (${total} − ${left}) + 1 = ${ans}.` };
+      }
+    },
+    (rng, lvl) => {
+      if (rng() < 0.5) {
+        const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+        const startIdx = randInt(rng, 0, 6), addDays = randInt(rng, 10, 25 + lvl * 10);
+        const ansIdx = (startIdx + addDays) % 7;
+        const o = makeTextOptions(rng, days[ansIdx], days);
+        return { cat: "📅 Calendars", text: `If today is ${days[startIdx]}, what day of the week will it be after ${addDays} days?`, visual: null, options: o.options, answer: o.answer, exp: `Every 7 days brings us back to ${days[startIdx]}. Divide ${addDays} by 7: remainder is ${addDays % 7}. Count ${addDays % 7} day(s) forward to get ${days[ansIdx]}.` };
+      } else {
+        const h = randInt(rng, 1, 10), m = pick(rng, [15, 20, 30, 40, 45]), addMin = randInt(rng, 2, 5) * 15;
+        const totalM = h * 60 + m + addMin;
+        const nh = ((Math.floor(totalM / 60) - 1) % 12) + 1, nm = totalM % 60;
+        const fmt = (hh, mm) => `${hh}:${mm < 10 ? "0" + mm : mm}`;
+        const ans = fmt(nh, nm);
+        const dist = [fmt(nh, (nm + 15) % 60), fmt((nh % 12) + 1, nm), fmt(nh === 1 ? 12 : nh - 1, nm), fmt(nh, (nm + 30) % 60)];
+        const o = makeTextOptions(rng, ans, dist);
+        return { cat: "⏰ Clocks & Time", text: `A quiz game starts at ${fmt(h, m)} and lasts for ${addMin} minutes. What time does it finish?`, visual: null, options: o.options, answer: o.answer, exp: `${addMin} minutes = ${Math.floor(addMin/60)} hr ${addMin%60} min. Adding to ${fmt(h, m)} gives ${ans}.` };
+      }
+    },
+    (rng, lvl) => {
+      const a = randInt(rng, 3, 9), b = randInt(rng, 2, 8), c = randInt(rng, 4, 10), d = randInt(rng, 3, 9), e = randInt(rng, 3, 9), f = randInt(rng, 2, 8);
+      if (lvl === 1 || rng() < 0.5) {
+        const r = randInt(rng, 1, 4), ans = e * f + r;
+        const o = makeNumOptions(rng, ans, 6, 4);
+        return { cat: "✨ Magic Operators", text: `Discover the secret rule for ★:\nIf ${a} ★ ${b} = ${a*b+r} and ${c} ★ ${d} = ${c*d+r}, what is ${e} ★ ${f}?`, visual: `${a} ★ ${b} = ${a*b+r}   |   ${c} ★ ${d} = ${c*d+r}   |   ${e} ★ ${f} = ?`, options: o.options, answer: o.answer, exp: `The rule is: (first × second) + ${r}. So (${e} × ${f}) + ${r} = ${ans}.` };
+      } else {
+        const ans = (e + f) * 2;
+        const o = makeNumOptions(rng, ans, 6, 4);
+        return { cat: "✨ Magic Operators", text: `In a math puzzle, x # y means "add the two numbers, then double the answer." What is ${e} # ${f}?`, visual: `${a} # ${b} = ${(a+b)*2}   |   ${e} # ${f} = ?`, options: o.options, answer: o.answer, exp: `(${e} + ${f}) × 2 = ${e + f} × 2 = ${ans}.` };
+      }
+    },
+    (rng, lvl) => {
+      const star = randInt(rng, 4, 11), circle = randInt(rng, 2, 9);
+      const eq1 = star + star + circle, eq2 = star + circle;
+      if (lvl <= 2) {
+        const o = makeNumOptions(rng, star, 4, 1);
+        return { cat: "⚖️ Balance Puzzle", text: `Look at the two balanced clues and find the value of ★:`, visual: `★ + ★ + ● = ${eq1}\n★ + ● = ${eq2}`, options: o.options, answer: o.answer, exp: `Subtract the bottom clue from the top clue: ★ = ${eq1} − ${eq2} = ${star}.` };
+      } else {
+        const ans = star + circle * 2;
+        const o = makeNumOptions(rng, ans, 5, 2);
+        return { cat: "⚖️ Balance Puzzle", text: `Use both clues to find the value of ★ + ● + ●:`, visual: `★ + ★ + ● = ${eq1}\n★ + ● = ${eq2}\n★ + ● + ● = ?`, options: o.options, answer: o.answer, exp: `First, ★ = ${eq1} − ${eq2} = ${star}. Next, ● = ${eq2} − ${star} = ${circle}. Finally, ${star} + ${circle} + ${circle} = ${ans}.` };
+      }
+    },
+    (rng, lvl) => {
+      const start = randInt(rng, 2, 8), add1 = randInt(rng, 3, 7), mul = pick(rng, [2, 3]), sub = randInt(rng, 1, 5);
+      const step1 = start + add1, step2 = step1 * mul, res = step2 - sub;
+      const o = makeNumOptions(rng, res, 6, 1);
+      return { cat: "🤖 Robot Algorithm", text: `Follow the robot's steps in order:\n1. Start with X = ${start}\n2. Add ${add1} to X\n3. Multiply X by ${mul}\n4. Subtract ${sub} from X\nWhat is the final value of X?`, visual: `X = ${start}  →  (+${add1})  →  (×${mul})  →  (−${sub})  →  ?`, options: o.options, answer: o.answer, exp: `${start} + ${add1} = ${step1}  →  ${step1} × ${mul} = ${step2}  →  ${step2} − ${sub} = ${res}.` };
+    },
+    (rng, lvl) => {
+      const p = shuffle(rng, NAMES).slice(0, 4);
+      const scenarios = [
+        { text: `${p[0]} is taller than ${p[1]}. ${p[2]} is shorter than ${p[1]}. ${p[3]} is taller than ${p[0]}. Who is the TALLEST?`, ans: p[3], exp: `From tallest to shortest: ${p[3]} > ${p[0]} > ${p[1]} > ${p[2]}. So ${p[3]} is the tallest!` },
+        { text: `${p[0]} is taller than ${p[1]}. ${p[2]} is shorter than ${p[1]}. ${p[3]} is taller than ${p[0]}. Who is the SHORTEST?`, ans: p[2], exp: `From tallest to shortest: ${p[3]} > ${p[0]} > ${p[1]} > ${p[2]}. So ${p[2]} is the shortest!` },
+        { text: `In a race, ${p[0]} finished before ${p[1]}. ${p[2]} finished after ${p[1]}. ${p[3]} finished right between ${p[0]} and ${p[1]}. Who finished SECOND?`, ans: p[3], exp: `Order from 1st to 4th: ${p[0]}, ${p[3]}, ${p[1]}, ${p[2]}. So ${p[3]} finished second!` }
+      ];
+      const s = pick(rng, scenarios);
+      const arr = shuffle(rng, p);
+      return { cat: "🕵️ Logic Detective", text: s.text, visual: null, options: arr, answer: arr.indexOf(s.ans), exp: s.exp };
+    }
+  ];
+
+  const TOPIC_THEMES = [
+    "Mixed Olympiad Warm-Up", "Pattern Mastery", "Cipher & Code Lab",
+    "Spatial & Directions", "Time & Ranking", "Logic Grid Sprint",
+    "Balance Puzzles", "Robot Algorithms", "Detective Challenge", "International Mock"
+  ];
+  const SHEETS_META = Array.from({ length: 200 }, (_, i) => {
+    const id = i + 1;
+    const lvl = id <= 60 ? 1 : id <= 140 ? 2 : 3;
+    const lvlName = lvl === 1 ? "Explorer" : lvl === 2 ? "Champion" : "International";
+    return { id, lvl, lvlName, theme: TOPIC_THEMES[i % TOPIC_THEMES.length] };
+  });
+  function generateSheetQuestions(sheetId) {
+    const meta = SHEETS_META[sheetId - 1];
+    const rng = mulberry32(20261220 + sheetId * 7919);
+    const order = shuffle(rng, [0,1,2,3,4,5,6,7,8,9]);
+    return order.map(genIdx => generators[genIdx](rng, meta.lvl));
+  }
+
+  // Storage
+  const STORAGE_KEY = "logiqids_star_explorer_v3";
+  let progress = {};
+  let learned = {};
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    progress = raw.progress || {};
+    learned = raw.learned || {};
+  } catch (e) { progress = {}; learned = {}; }
+  const saveAll = () => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ progress, learned })); } catch (e) {}
+  };
+
+  // App State
+  let activeTab = "learnings"; // 1st Tab is Learnings!
+  let currentLessonId = 0;
+  let currentSheetId = 1;
+  let currentQuestions = [];
+  let selectedAnswers = {};
+  let submitted = false;
+  let timerSec = 0;
+  let timerHandle = null;
+
+  // DOM
+  const sidebar = document.getElementById("sidebar");
+  const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+  const btnMenu = document.getElementById("btnMenu");
+  const btnCloseMenu = document.getElementById("btnCloseMenu");
+  const sidebarMobileTitle = document.getElementById("sidebarMobileTitle");
+  const tabLearnings = document.getElementById("tabLearnings");
+  const tabWorksheets = document.getElementById("tabWorksheets");
+  const learnControls = document.getElementById("learnControls");
+  const sheetControls = document.getElementById("sheetControls");
+  const sidebarList = document.getElementById("sidebarList");
+  const learningsView = document.getElementById("learningsView");
+  const worksheetsView = document.getElementById("worksheetsView");
+  const searchInput = document.getElementById("searchInput");
+  const filterSelect = document.getElementById("filterSelect");
+  const sheetTitle = document.getElementById("sheetTitle");
+  const sheetTags = document.getElementById("sheetTags");
+  const questionsWrap = document.getElementById("questionsWrap");
+  const qDotsEl = document.getElementById("qDots");
+  const ansProgressText = document.getElementById("ansProgressText");
+  const timerDisplay = document.getElementById("timerDisplay");
+  const btnSubmit = document.getElementById("btnSubmit");
+  const btnRetake = document.getElementById("btnRetake");
+  const btnPrev = document.getElementById("btnPrev");
+  const btnNext = document.getElementById("btnNext");
+  const btnNextAfterSubmit = document.getElementById("btnNextAfterSubmit");
+  const btnResetAll = document.getElementById("btnResetAll");
+  const resultBanner = document.getElementById("resultBanner");
+  const resultScore = document.getElementById("resultScore");
+  const resultStars = document.getElementById("resultStars");
+  const resultMsg = document.getElementById("resultMsg");
+  const submitHint = document.getElementById("submitHint");
+  const statDone = document.getElementById("statDone");
+  const statStars = document.getElementById("statStars");
+  const statLearned = document.getElementById("statLearned");
+  const mainArea = document.getElementById("mainArea");
+
+  const openMenu = () => { sidebar.classList.add("open"); sidebarBackdrop.classList.add("open"); };
+  const closeMenu = () => { sidebar.classList.remove("open"); sidebarBackdrop.classList.remove("open"); };
+  btnMenu.onclick = openMenu;
+  btnCloseMenu.onclick = closeMenu;
+  sidebarBackdrop.onclick = closeMenu;
+
+  const fmtTime = s => `⏱️ ${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  const scrollTopSmooth = () => {
+    if (window.innerWidth <= 1024) window.scrollTo({ top: 0, behavior: "smooth" });
+    else mainArea.scrollTop = 0;
+  };
+  function startTimer() {
+    stopTimer();
+    timerHandle = setInterval(() => {
+      if (activeTab === "worksheets" && !submitted) {
+        timerSec++;
+        timerDisplay.textContent = fmtTime(timerSec);
+      }
+    }, 1000);
+  }
+  function stopTimer() { if (timerHandle) { clearInterval(timerHandle); timerHandle = null; } }
+
+  function updateGlobalStats() {
+    const keys = Object.keys(progress);
+    statDone.textContent = `${keys.length} / 200`;
+    let totalStars = 0;
+    keys.forEach(k => {
+      const sc = progress[k].score;
+      totalStars += sc === 10 ? 3 : sc >= 7 ? 2 : sc >= 4 ? 1 : 0;
+    });
+    const learnedCount = Object.keys(learned).filter(k => learned[k]).length;
+    totalStars += learnedCount; // Bonus star for mastering each lesson!
+    statStars.textContent = totalStars;
+    statLearned.textContent = `${learnedCount} / 10`;
+    ansProgressText.textContent = `${Object.keys(selectedAnswers).length} / 10 Answered`;
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    tabLearnings.classList.toggle("active", tab === "learnings");
+    tabWorksheets.classList.toggle("active", tab === "worksheets");
+    learnControls.style.display = tab === "learnings" ? "flex" : "none";
+    sheetControls.style.display = tab === "worksheets" ? "flex" : "none";
+    learningsView.style.display = tab === "learnings" ? "flex" : "none";
+    worksheetsView.style.display = tab === "worksheets" ? "block" : "none";
+    sidebarMobileTitle.textContent = tab === "learnings" ? "🎓 10 Concept Lessons" : "📚 All 200 Thinksheets";
+    renderSidebar();
+    if (tab === "learnings") {
+      renderLesson(currentLessonId);
+    } else {
+      if (!submitted) startTimer();
+    }
+    scrollTopSmooth();
+  }
+  tabLearnings.onclick = () => switchTab("learnings");
+  tabWorksheets.onclick = () => switchTab("worksheets");
+
+  function renderSidebar() {
+    sidebarList.innerHTML = "";
+    if (activeTab === "learnings") {
+      LESSONS.forEach(L => {
+        const el = document.createElement("div");
+        el.className = "sheet-item" + (L.id === currentLessonId ? " active" : "");
+        const badge = learned[L.id]
+          ? `<span class="badge learned">✓ Mastered</span>`
+          : `<span class="badge lvl1">Learn</span>`;
+        el.innerHTML = `
+          <div>
+            <div class="title">${L.icon} ${L.title}</div>
+            <div class="sub">Lesson ${L.id + 1} of 10</div>
+          </div>
+          ${badge}
+        `;
+        el.onclick = () => {
+          currentLessonId = L.id;
+          renderLesson(L.id);
+          renderSidebar();
+          closeMenu();
+          scrollTopSmooth();
+        };
+        sidebarList.appendChild(el);
+      });
+    } else {
+      const q = searchInput.value.trim().toLowerCase();
+      const f = filterSelect.value;
+      SHEETS_META.forEach(m => {
+        const p = progress[m.id];
+        if (f === "pending" && p) return;
+        if (f === "done" && !p) return;
+        if (f === "d1" && m.lvl !== 1) return;
+        if (f === "d2" && m.lvl !== 2) return;
+        if (f === "d3" && m.lvl !== 3) return;
+        if (q && !(`thinksheet ${m.id} ${m.theme} ${m.lvlName}`.toLowerCase().includes(q))) return;
+        const el = document.createElement("div");
+        el.className = "sheet-item" + (m.id === currentSheetId ? " active" : "");
+        const badgeHtml = p
+          ? `<span class="badge ${p.score === 10 ? "perfect" : "done"}">${p.score}/10</span>`
+          : `<span class="badge lvl${m.lvl}">${m.lvlName}</span>`;
+        el.innerHTML = `
+          <div>
+            <div class="title">Thinksheet #${m.id}</div>
+            <div class="sub">${m.theme}</div>
+          </div>
+          ${badgeHtml}
+        `;
+        el.onclick = () => { loadSheet(m.id); closeMenu(); };
+        sidebarList.appendChild(el);
+      });
+    }
+  }
+
+  // ===========================
+  // 3. INTERACTIVE LEARNING LAB BUILDERS
+  // ===========================
+  function buildLabHtml(labId) {
+    if (labId === "series") {
+      return `
+        <div class="lab-stage">
+          <div style="font-weight:800; color:#312e81; font-size:16px;">🐸 Play with Hoppy the Frog! Pick a pattern & tap the ? box:</div>
+          <div class="lab-controls">
+            <button type="button" class="btn btn-primary" id="labSeriesBtn1">Same Jump (+4)</button>
+            <button type="button" class="btn" id="labSeriesBtn2">Growing Jump (+2,+3,+4)</button>
+          </div>
+          <div class="hop-row" id="hopRow"></div>
+          <div class="lab-readout" id="seriesMsg">Tap the glowing yellow <strong>?</strong> tile to reveal the answer!</div>
+        </div>`;
+    }
+    if (labId === "code") {
+      return `
+        <div class="lab-stage">
+          <div style="font-weight:800; color:#312e81; font-size:16px;">🔐 Secret Spy Shifter! Slide the wheel to change the code:</div>
+          <div class="lab-controls">
+            <label style="font-weight:800;">Shift: +<span id="shiftVal">2</span></label>
+            <input type="range" id="shiftSlider" min="1" max="5" value="2" style="width:160px; accent-color:#4f46e5;" />
+          </div>
+          <div class="alpha-strip" id="alphaStrip"></div>
+          <div class="lab-readout" id="codeOutput" style="font-size:18px; letter-spacing:1.5px;"></div>
+        </div>`;
+    }
+    if (labId === "odd") {
+      return `
+        <div class="lab-stage">
+          <div style="font-weight:800; color:#312e81; font-size:16px;">🧐 Tap the ONE Imposter in the group!</div>
+          <div class="odd-cards" id="oddCards"></div>
+          <div class="lab-readout" id="oddMsg">Hint: 3 of them are flat 2D shapes drawn on paper!</div>
+        </div>`;
+    }
+    if (labId === "direction") {
+      return `
+        <div class="lab-stage">
+          <div style="font-weight:800; color:#312e81; font-size:16px;">🧭 Spin Explorer Bot's Compass!</div>
+          <div class="compass-arena">
+            <svg class="compass-svg" viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r="88" fill="#ffffff" stroke="#818cf8" stroke-width="6"/>
+              <circle cx="100" cy="100" r="76" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="6 6"/>
+              <text x="100" y="34" text-anchor="middle" font-size="22" font-weight="900" fill="#dc2626">N</text>
+              <text x="172" y="108" text-anchor="middle" font-size="22" font-weight="900" fill="#1e293b">E</text>
+              <text x="100" y="182" text-anchor="middle" font-size="22" font-weight="900" fill="#1e293b">S</text>
+              <text x="28" y="108" text-anchor="middle" font-size="22" font-weight="900" fill="#1e293b">W</text>
+              <g id="compassArrow">
+                <polygon points="100,44 86,108 100,96 114,108" fill="#4f46e5"/>
+                <polygon points="100,152 88,104 100,114 112,104" fill="#cbd5e1"/>
+                <circle cx="100" cy="100" r="9" fill="#f59e0b" stroke="#fff" stroke-width="3"/>
+              </g>
+            </svg>
+            <div style="display:flex; flex-direction:column; gap:10px; min-width:200px;">
+              <div class="lab-readout" id="dirReadout" style="font-size:17px;">Facing: <strong>North ⬆️</strong></div>
+              <button type="button" class="btn btn-primary" id="btnTurnLeft">↺ Turn LEFT (−90°)</button>
+              <button type="button" class="btn btn-amber" id="btnTurnRight">↻ Turn RIGHT (+90°)</button>
+            </div>
+          </div>
+        </div>`;
+    }
+    if (labId === "ranking") {
+      return `
+        <div class="lab-stage">
+          <div style="font-weight:800; color:#312e81; font-size:16px;">🏅 Move the Star Kid in the Line! Watch the Formula Live:</div>
+          <div class="lab-controls">
+            <label style="font-weight:800;">Total Kids: <span id="rkTotalVal">7</span></label>
+            <input type="range" id="rkTotal" min="4" max="10" value="7" style="accent-color:#4f46e5;" />
+            <label style="font-weight:800;">Star Spot: <span id="rkPosVal">3</span></label>
+            <input type="range" id="rkPos" min="1" max="7" value="3" style="accent-color:#f59e0b;" />
+          </div>
+          <div class="lineup-row" id="lineupRow"></div>
+          <div class="lab-readout" id="rkFormula"></div>
+        </div>`;
+    }
+    if (labId === "clock") {
+      return `
+        <div class="lab-stage">
+          <div style="font-weight:800; color:#312e81; font-size:16px;">📅 Magic 7-Day Jump Simulator!</div>
+          <div class="lab-controls">
+            <select id="calStart" style="padding:8px 12px; border-radius:10px; border:2px solid #cbd5e1; font-weight:800;">
+              <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+              <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+            </select>
+            <span style="font-weight:800;">+</span>
+            <input type="range" id="calDays" min="1" max="25" value="10" style="accent-color:#4f46e5;" />
+            <span style="font-weight:900; color:#4f46e5;"><span id="calDaysVal">10</span> days</span>
+          </div>
+          <div class="lab-readout" id="calOutput" style="font-size:16px;"></div>
+        </div>`;
+    }
+    if (labId === "operator") {
+      return `
+        <div class="lab-stage">
+          <div style="font-weight:800; color:#312e81; font-size:16px;">✨ Magic Button Machine: Rule is <strong>(a × b) + 1</strong></div>
+          <div class="lab-controls">
+            <input type="number" id="opA" value="3" min="1" max="12" style="width:68px; text-align:center; padding:8px; border-radius:10px; border:2px solid #818cf8; font-size:18px; font-weight:900;" />
+            <span style="font-size:24px; color:#f59e0b;">★</span>
+            <input type="number" id="opB" value="4" min="1" max="12" style="width:68px; text-align:center; padding:8px; border-radius:10px; border:2px solid #818cf8; font-size:18px; font-weight:900;" />
+            <button type="button" class="btn btn-amber" id="opGo">✨ Run Magic!</button>
+          </div>
+          <div class="lab-readout" id="opOutput" style="font-size:17px;">(3 × 4) + 1 = <strong>13</strong></div>
+        </div>`;
+    }
+    if (labId === "balance") {
+      return `
+        <div class="lab-stage">
+          <div style="font-weight:800; color:#312e81; font-size:16px;">⚖️ Watch the Matching Symbols Vanish!</div>
+          <div class="hop-row" style="font-size:20px; font-weight:900;">
+            <div style="background:#fff; border:3px solid #818cf8; padding:12px 18px; border-radius:14px;">
+              <span id="balMatch1">★ + ●</span> + <span style="color:#d97706;">★</span> = <strong>14</strong>
+            </div>
+            <div style="background:#fff; border:3px solid #f59e0b; padding:12px 18px; border-radius:14px;">
+              <span id="balMatch2">★ + ●</span> = <strong>9</strong>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnCancelBal">✂️ Subtract Bottom Clue!</button>
+          <div class="lab-readout" id="balResult">Click the button to watch (★ + ●) disappear!</div>
+        </div>`;
+    }
+    if (labId === "robot") {
+      return `
+        <div class="lab-stage">
+          <div style="font-weight:800; color:#312e81; font-size:16px;">🤖 Watch Beep-Boop Process X = 3 Step by Step!</div>
+          <div class="conveyor">
+            <div class="conv-box" id="rb0">Start<br/>X = 3</div>
+            <span>→</span>
+            <div class="conv-box" id="rb1">(+4)<br/><small id="rb1v">?</small></div>
+            <span>→</span>
+            <div class="conv-box" id="rb2">(×2)<br/><small id="rb2v">?</small></div>
+            <span>→</span>
+            <div class="conv-box" id="rb3">(−1)<br/><small id="rb3v">?</small></div>
+          </div>
+          <button type="button" class="btn btn-green" id="btnRunRobot">▶ Run Robot Animation!</button>
+          <div class="lab-readout" id="rbMsg">Press Play to watch X change at every gate!</div>
+        </div>`;
+    }
+    if (labId === "detective") {
+      return `
+        <div class="lab-stage">
+          <div style="font-weight:800; color:#312e81; font-size:16px;">🕵️ Tap "Stack Clues" to Line Up the Kids by Height!</div>
+          <div class="bars-wrap" id="detBars"></div>
+          <button type="button" class="btn btn-primary" id="btnSortBars">📏 Stack Tallest → Shortest!</button>
+          <div class="lab-readout" id="detMsg">Clues: Zara > Leo, Leo > Sam, Sam > Maya</div>
+        </div>`;
+    }
+    return "";
+  }
+
+  function wireLab(labId) {
+    if (labId === "series") {
+      const hopRow = document.getElementById("hopRow");
+      const msg = document.getElementById("seriesMsg");
+      const b1 = document.getElementById("labSeriesBtn1");
+      const b2 = document.getElementById("labSeriesBtn2");
+      function draw(nums, jumps, ans, exp) {
+        hopRow.innerHTML = nums.map((n, i) => `
+          <div class="hop-tile anim-hop">${n}</div>
+          ${i < jumps.length ? `<div class="hop-arrow"><span>${jumps[i]}</span><span>➜</span></div>` : ""}
+        `).join("") + `<div class="hop-tile secret" id="secretTile">?</div>`;
+        msg.innerHTML = "Tap the glowing yellow <strong>?</strong> tile to reveal the answer!";
+        document.getElementById("secretTile").onclick = function() {
+          this.textContent = ans;
+          this.classList.remove("secret");
+          this.style.background = "#dcfce7";
+          this.style.borderColor = "#16a34a";
+          this.style.color = "#166534";
+          msg.innerHTML = `🎉 <strong>${exp}</strong>`;
+        };
+      }
+      b1.onclick = () => { b1.classList.add("btn-primary"); b2.classList.remove("btn-primary"); draw([5,9,13,17], ["+4","+4","+4","+4"], 21, "Every hop is +4! So 17 + 4 = 21."); };
+      b2.onclick = () => { b2.classList.add("btn-primary"); b1.classList.remove("btn-primary"); draw([2,4,7,11], ["+2","+3","+4","+5"], 16, "Hops grow by +1 each time (+2, +3, +4, +5). 11 + 5 = 16!"); };
+      draw([5,9,13,17], ["+4","+4","+4","+4"], 21, "Every hop is +4! So 17 + 4 = 21.");
+    }
+    if (labId === "code") {
+      const slider = document.getElementById("shiftSlider");
+      const shiftVal = document.getElementById("shiftVal");
+      const strip = document.getElementById("alphaStrip");
+      const out = document.getElementById("codeOutput");
+      const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      const enc = (w, s) => w.split("").map(c => alpha[(c.charCodeAt(0) - 65 + s) % 26]).join("");
+      function upd() {
+        const s = Number(slider.value);
+        shiftVal.textContent = s;
+        strip.innerHTML = alpha.split("").map((ch, i) => {
+          const cls = i === 0 ? "src" : (i === s ? "dst" : "");
+          return `<div class="alpha-cell ${cls}">${ch}</div>`;
+        }).join("");
+        out.innerHTML = `<strong>A → ${alpha[s]}</strong> &nbsp;|&nbsp; CAT → <strong style="color:#059669;">${enc("CAT", s)}</strong> &nbsp;|&nbsp; BRAIN → <strong style="color:#4f46e5;">${enc("BRAIN", s)}</strong>`;
+      }
+      slider.oninput = upd;
+      upd();
+    }
+    if (labId === "odd") {
+      const items = [
+        { name: "Square", ico: "🟥", odd: false },
+        { name: "Triangle", ico: "🔺", odd: false },
+        { name: "Rectangle", ico: "▬", odd: false },
+        { name: "Cube", ico: "🧊", odd: true }
+      ];
+      const box = document.getElementById("oddCards");
+      const msg = document.getElementById("oddMsg");
+      box.innerHTML = items.map((it, idx) => `<div class="odd-card" data-idx="${idx}"><div class="ico">${it.ico}</div><div>${it.name}</div></div>`).join("");
+      box.querySelectorAll(".odd-card").forEach(el => {
+        el.onclick = () => {
+          const it = items[Number(el.dataset.idx)];
+          if (it.odd) {
+            el.classList.add("is-odd");
+            msg.innerHTML = "🎉 <strong>Yes! Cube is the Odd One Out!</strong> It's a 3D solid, while the others are flat 2D shapes!";
+          } else {
+            el.classList.add("nope");
+            setTimeout(() => el.classList.remove("nope"), 350);
+            msg.innerHTML = `Nope, ${it.name} is a flat 2D shape. Keep hunting!`;
+          }
+        };
+      });
+    }
+    if (labId === "direction") {
+      let deg = 0;
+      const dirs = ["North ⬆️", "East ➡️", "South ⬇️", "West ⬅️"];
+      const arrow = document.getElementById("compassArrow");
+      const out = document.getElementById("dirReadout");
+      function upd() {
+        arrow.style.transform = `rotate(${deg}deg)`;
+        const idx = ((Math.round(deg / 90) % 4) + 4) % 4;
+        out.innerHTML = `Facing: <strong>${dirs[idx]}</strong>`;
+      }
+      document.getElementById("btnTurnRight").onclick = () => { deg += 90; upd(); };
+      document.getElementById("btnTurnLeft").onclick = () => { deg -= 90; upd(); };
+      upd();
+    }
+    if (labId === "ranking") {
+      const tEl = document.getElementById("rkTotal");
+      const pEl = document.getElementById("rkPos");
+      const row = document.getElementById("lineupRow");
+      const fm = document.getElementById("rkFormula");
+      function upd() {
+        const tot = Number(tEl.value);
+        pEl.max = tot;
+        let pos = Math.min(Number(pEl.value), tot);
+        pEl.value = pos;
+        document.getElementById("rkTotalVal").textContent = tot;
+        document.getElementById("rkPosVal").textContent = pos;
+        const fromBack = tot - pos + 1;
+        row.innerHTML = Array.from({ length: tot }, (_, i) => {
+          const n = i + 1;
+          const isHero = n === pos;
+          const cls = isHero ? "hero" : (n < pos ? "front" : "back");
+          return `<div class="kid-chip ${cls}"><span>${isHero ? "🌟" : "🧒"}</span><small>#${n}</small></div>`;
+        }).join("");
+        fm.innerHTML = `Front = <strong>${pos}</strong> &nbsp;|&nbsp; Back = <strong>${fromBack}</strong> &nbsp;➜&nbsp; (${pos} + ${fromBack}) − 1 = <strong style="color:#059669;">${tot} kids!</strong>`;
+      }
+      tEl.oninput = upd;
+      pEl.oninput = upd;
+      upd();
+    }
+    if (labId === "clock") {
+      const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+      const sEl = document.getElementById("calStart");
+      const dEl = document.getElementById("calDays");
+      const out = document.getElementById("calOutput");
+      function upd() {
+        const sIdx = days.indexOf(sEl.value);
+        const add = Number(dEl.value);
+        document.getElementById("calDaysVal").textContent = add;
+        const wks = Math.floor(add / 7), rem = add % 7;
+        const ans = days[(sIdx + add) % 7];
+        out.innerHTML = `${add} days = <strong>${wks} full week(s)</strong> + <strong>${rem} extra day(s)</strong><br/>Count ${rem} after ${days[sIdx]} ➜ <strong style="color:#059669;">${ans}!</strong>`;
+      }
+      sEl.onchange = upd;
+      dEl.oninput = upd;
+      upd();
+    }
+    if (labId === "operator") {
+      document.getElementById("opGo").onclick = () => {
+        const a = Number(document.getElementById("opA").value) || 0;
+        const b = Number(document.getElementById("opB").value) || 0;
+        document.getElementById("opOutput").innerHTML = `(${a} × ${b}) + 1 = ${a*b} + 1 = <strong style="color:#059669;">${a*b+1}</strong> ✨`;
+      };
+    }
+    if (labId === "balance") {
+      document.getElementById("btnCancelBal").onclick = () => {
+        document.getElementById("balMatch1").style.textDecoration = "line-through";
+        document.getElementById("balMatch1").style.opacity = "0.4";
+        document.getElementById("balMatch2").style.textDecoration = "line-through";
+        document.getElementById("balMatch2").style.opacity = "0.4";
+        document.getElementById("balResult").innerHTML = "🎉 Remaining: <strong>★ = 14 − 9 = 5!</strong> (And ● = 9 − 5 = 4!)";
+      };
+    }
+    if (labId === "robot") {
+      document.getElementById("btnRunRobot").onclick = () => {
+        const ids = ["rb0","rb1","rb2","rb3"];
+        ids.forEach(i => document.getElementById(i).classList.remove("lit"));
+        document.getElementById("rb1v").textContent = "?";
+        document.getElementById("rb2v").textContent = "?";
+        document.getElementById("rb3v").textContent = "?";
+        const msg = document.getElementById("rbMsg");
+        setTimeout(() => { document.getElementById("rb0").classList.add("lit"); msg.textContent = "Robot grabs X = 3!"; }, 100);
+        setTimeout(() => { document.getElementById("rb1").classList.add("lit"); document.getElementById("rb1v").textContent = "7"; msg.textContent = "Step 1: 3 + 4 = 7!"; }, 700);
+        setTimeout(() => { document.getElementById("rb2").classList.add("lit"); document.getElementById("rb2v").textContent = "14"; msg.textContent = "Step 2: 7 × 2 = 14!"; }, 1350);
+        setTimeout(() => { document.getElementById("rb3").classList.add("lit"); document.getElementById("rb3v").textContent = "13"; msg.innerHTML = "🎉 Final Answer: 14 − 1 = <strong>13!</strong>"; }, 2000);
+      };
+    }
+    if (labId === "detective") {
+      const box = document.getElementById("detBars");
+      const data = [
+        { name: "Leo", h: 92, ico: "🦁", col: "#3b82f6" },
+        { name: "Maya", h: 48, ico: "🦄", col: "#ec4899" },
+        { name: "Zara", h: 120, ico: "⭐", col: "#10b981" },
+        { name: "Sam", h: 70, ico: "🚀", col: "#f59e0b" }
+      ];
+      function draw(list) {
+        box.innerHTML = list.map(k => `
+          <div class="bar-col">
+            <div class="bar-rect" style="height:${k.h}px; background:${k.col};">${k.ico}</div>
+            <strong style="font-size:13px;">${k.name}</strong>
+          </div>
+        `).join("");
+      }
+      draw(data);
+      document.getElementById("btnSortBars").onclick = () => {
+        draw(data.slice().sort((a,b) => b.h - a.h));
+        document.getElementById("detMsg").innerHTML = "🎉 <strong>Stacked!</strong> Zara (Tallest) > Leo > Sam > Maya (Shortest)!";
+      };
+    }
+  }
+
+  function renderLesson(id) {
+    const L = LESSONS[id];
+    const isDone = !!learned[id];
+    learningsView.innerHTML = `
+      <div class="lesson-hero anim-pop">
+        <div>
+          <div style="font-size:12px; font-weight:800; letter-spacing:1px; text-transform:uppercase; opacity:0.9; margin-bottom:6px;">
+            Lesson ${id + 1} of 10 • LogIQids Concept Guide
+          </div>
+          <h2>${L.icon} ${L.title}</h2>
+          <p>${L.heroDesc}</p>
+        </div>
+        <div class="hero-mascot">${L.icon}</div>
+      </div>
+
+      <div class="concept-card anim-pop">
+        <h3>📖 Fun Story & Secret Tricks</h3>
+        <div class="story-box">${L.story}</div>
+        <div class="trick-grid">
+          ${L.tricks.map(t => `<div class="trick-pill"><strong>${t.title}</strong><span>${t.desc}</span></div>`).join("")}
+        </div>
+      </div>
+
+      <div class="concept-card anim-pop">
+        <h3>🎮 Interactive Playground — Try It Yourself!</h3>
+        ${buildLabHtml(L.labId)}
+      </div>
+
+      <div class="mini-quiz anim-pop">
+        <h3>⚡ Quick 1-Question Challenge</h3>
+        <div style="font-size:16px; font-weight:700; color:#1e293b;">${L.miniQ.prompt}</div>
+        <div style="font-size:13px; color:#92400e; margin-top:4px;">💡 Hint: ${L.miniQ.hint}</div>
+        <div class="mini-opts">
+          ${L.miniQ.options.map((opt, idx) => `<button type="button" class="mini-opt" data-idx="${idx}">${opt}</button>`).join("")}
+        </div>
+        <div class="mini-feedback" id="miniFeedback"></div>
+      </div>
+
+      <div class="action-footer" style="max-width:100%; margin-top:0;">
+        <div class="footer-nav">
+          <button type="button" class="btn" id="btnPrevLesson" ${id === 0 ? "disabled" : ""}>← Prev Lesson</button>
+          <button type="button" class="btn" id="btnNextLesson" ${id === LESSONS.length - 1 ? "disabled" : ""}>Next Lesson →</button>
+        </div>
+        <div class="footer-submit">
+          <button type="button" class="btn ${isDone ? "btn-primary" : "btn-green"}" id="btnMarkLearned">
+            ${isDone ? "✅ Mastered (+1 ⭐)" : "🎉 Mark Mastered (+1 ⭐)"}
+          </button>
+          <button type="button" class="btn btn-amber" id="btnJumpToSheets">Practice Thinksheets →</button>
+        </div>
+      </div>
+    `;
+
+    wireLab(L.labId);
+
+    learningsView.querySelectorAll(".mini-opt").forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.idx);
+        const fb = document.getElementById("miniFeedback");
+        learningsView.querySelectorAll(".mini-opt").forEach(b => b.classList.remove("ok", "bad"));
+        if (idx === L.miniQ.answer) {
+          btn.classList.add("ok");
+          fb.style.color = "#047857";
+          fb.innerHTML = `🎉 Spot on! ${L.miniQ.exp}`;
+          if (!learned[id]) {
+            learned[id] = true;
+            saveAll();
+            updateGlobalStats();
+            renderSidebar();
+          }
+        } else {
+          btn.classList.add("bad");
+          fb.style.color = "#be123c";
+          fb.innerHTML = `Good try! Check the hint and try another button!`;
+        }
+      };
+    });
+
+    document.getElementById("btnPrevLesson").onclick = () => { if (id > 0) { currentLessonId = id - 1; renderLesson(currentLessonId); renderSidebar(); scrollTopSmooth(); } };
+    document.getElementById("btnNextLesson").onclick = () => { if (id < LESSONS.length - 1) { currentLessonId = id + 1; renderLesson(currentLessonId); renderSidebar(); scrollTopSmooth(); } };
+    document.getElementById("btnMarkLearned").onclick = () => {
+      learned[id] = !learned[id];
+      saveAll();
+      updateGlobalStats();
+      renderSidebar();
+      renderLesson(id);
+    };
+    document.getElementById("btnJumpToSheets").onclick = () => switchTab("worksheets");
+  }
+
+  // ===========================
+  // 4. WORKSHEETS RENDERER
+  // ===========================
+  function renderDots() {
+    qDotsEl.innerHTML = "";
+    currentQuestions.forEach((q, idx) => {
+      const d = document.createElement("div");
+      const userPick = selectedAnswers[idx];
+      let cls = "q-dot";
+      if (submitted) cls += userPick === q.answer ? " ok" : " bad";
+      else if (userPick !== undefined) cls += " answered";
+      d.className = cls;
+      d.textContent = idx + 1;
+      d.onclick = () => {
+        const card = document.getElementById(`qcard-${idx}`);
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+      };
+      qDotsEl.appendChild(d);
+    });
+  }
+
+  function loadSheet(id) {
+    currentSheetId = id;
+    const meta = SHEETS_META[id - 1];
+    currentQuestions = generateSheetQuestions(id);
+    const saved = progress[id];
+    if (saved) {
+      submitted = true;
+      selectedAnswers = { ...saved.answers };
+      timerSec = saved.time || 0;
+    } else {
+      submitted = false;
+      selectedAnswers = {};
+      timerSec = 0;
+    }
+    sheetTitle.textContent = `Thinksheet #${id} — ${meta.theme}`;
+    sheetTags.innerHTML = `
+      <span class="tag d${meta.lvl}">Level: ${meta.lvlName}</span>
+      <span class="tag">Age 9 • Grade 3–4</span>
+      <span class="tag">10 Puzzles</span>
+    `;
+    timerDisplay.textContent = fmtTime(timerSec);
+    if (!submitted && activeTab === "worksheets") startTimer(); else stopTimer();
+    btnPrev.disabled = (id === 1);
+    btnNext.disabled = (id === 200);
+    renderQuestions();
+    renderDots();
+    renderSidebar();
+    updateGlobalStats();
+    scrollTopSmooth();
+  }
+
+  function renderQuestions() {
+    questionsWrap.innerHTML = "";
+    const letters = ["A", "B", "C", "D"];
+    let score = 0;
+    currentQuestions.forEach((q, idx) => {
+      const userPick = selectedAnswers[idx];
+      const isCorrect = userPick === q.answer;
+      if (submitted && isCorrect) score++;
+      const card = document.createElement("div");
+      card.id = `qcard-${idx}`;
+      card.className = "q-card" + (submitted ? (isCorrect ? " correct" : " wrong") : "");
+      const optsHtml = q.options.map((opt, oi) => {
+        let cls = "opt-btn";
+        if (submitted) {
+          if (oi === q.answer) cls += " is-correct";
+          else if (oi === userPick && oi !== q.answer) cls += " is-wrong";
+        } else if (oi === userPick) cls += " selected";
+        return `<button type="button" class="${cls}" ${submitted ? "disabled" : ""} data-q="${idx}" data-o="${oi}"><span class="opt-letter">${letters[oi]}</span><span>${opt}</span></button>`;
+      }).join("");
+      const statusLine = isCorrect
+        ? `<strong>🎉 Spot on! Great thinking!</strong>`
+        : `<strong>${userPick === undefined ? "⏭️ Unanswered." : "💡 Good try!"} Correct Answer: ${letters[q.answer]} (${q.options[q.answer]})</strong>`;
+      card.innerHTML = `
+        <div class="q-top"><div class="q-num">Question ${idx + 1} of 10</div><div class="q-cat">${q.cat}</div></div>
+        <div class="q-text">${q.text}</div>
+        ${q.visual ? `<div class="q-visual">${q.visual}</div>` : ""}
+        <div class="options-grid">${optsHtml}</div>
+        <div class="explain-box ${submitted ? "show" + (isCorrect ? "" : " wrong-exp") : ""}">${statusLine}<br/>${q.exp}</div>
+      `;
+      questionsWrap.appendChild(card);
+    });
+    if (!submitted) {
+      questionsWrap.querySelectorAll(".opt-btn").forEach(btn => {
+        btn.onclick = () => {
+          selectedAnswers[Number(btn.dataset.q)] = Number(btn.dataset.o);
+          renderQuestions();
+          renderDots();
+          updateGlobalStats();
+        };
+      });
+    }
+    if (submitted) {
+      resultBanner.classList.add("show");
+      resultScore.textContent = `${score} / 10 (${score * 10}%)`;
+      resultStars.textContent = score === 10 ? "⭐⭐⭐" : score >= 7 ? "⭐⭐" : score >= 4 ? "⭐" : "💪";
+      resultMsg.textContent =
+        score === 10 ? "Superstar! A perfect 10/10! You're ready for the International round!" :
+        score >= 8 ? "Awesome job! Check the green tips below to hit a perfect 10 next time!" :
+        score >= 5 ? "Nice work! Read the step-by-step clues below to level up your speed!" :
+        "Great practice! Visit the Learnings tab anytime for fun animated tricks!";
+      btnSubmit.style.display = "none";
+      btnRetake.style.display = "inline-flex";
+      submitHint.textContent = "Scroll up or click the dots above to review any question.";
+    } else {
+      resultBanner.classList.remove("show");
+      btnSubmit.style.display = "inline-flex";
+      btnRetake.style.display = "none";
+      const left = 10 - Object.keys(selectedAnswers).length;
+      submitHint.textContent = left > 0 ? `${left} left to answer` : "All 10 answered! Ready to submit! 🚀";
+    }
+  }
+
+  btnSubmit.onclick = () => {
+    const unanswered = 10 - Object.keys(selectedAnswers).length;
+    if (unanswered > 0 && !confirm(`You still have ${unanswered} unanswered question(s). Submit anyway and reveal the answers?`)) return;
+    submitted = true;
+    stopTimer();
+    let score = 0;
+    currentQuestions.forEach((q, idx) => { if (selectedAnswers[idx] === q.answer) score++; });
+    progress[currentSheetId] = { score, answers: { ...selectedAnswers }, time: timerSec };
+    saveAll();
+    renderQuestions();
+    renderDots();
+    renderSidebar();
+    updateGlobalStats();
+    scrollTopSmooth();
+  };
+  btnRetake.onclick = () => { delete progress[currentSheetId]; saveAll(); loadSheet(currentSheetId); };
+  btnPrev.onclick = () => { if (currentSheetId > 1) loadSheet(currentSheetId - 1); };
+  btnNext.onclick = () => { if (currentSheetId < 200) loadSheet(currentSheetId + 1); };
+  btnNextAfterSubmit.onclick = () => { if (currentSheetId < 200) loadSheet(currentSheetId + 1); };
+  btnResetAll.onclick = () => {
+    if (confirm("Clear all saved stars, mastered lessons, and Thinksheet scores?")) {
+      progress = {};
+      learned = {};
+      saveAll();
+      updateGlobalStats();
+      renderSidebar();
+      if (activeTab === "learnings") renderLesson(currentLessonId);
+      else loadSheet(1);
+    }
+  };
+  searchInput.oninput = renderSidebar;
+  filterSelect.onchange = renderSidebar;
+
+  // Boot directly onto the 1st Tab: Learnings & Lessons!
+  loadSheet(1);
+  switchTab("learnings");
+  updateGlobalStats();
+})();
+</script>
+</body>
+</html>
