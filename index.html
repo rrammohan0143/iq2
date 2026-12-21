@@ -1056,7 +1056,7 @@
     <div class="stats-bar">
       <div class="pill stars">⭐ Stars: <strong id="statStars">0</strong></div>
       <div class="pill done">✅ Sheets: <strong id="statDone">0 / 200</strong></div>
-      <div class="pill avg">🎓 Learned: <strong id="statLearned">0 / 10</strong></div>
+      <div class="pill avg">🎓 Learned: <strong id="statLearned">0 / 50</strong></div>
       <button type="button" class="btn btn-danger" id="btnResetAll">Reset</button>
     </div>
   </header>
@@ -1064,7 +1064,7 @@
   <!-- 1st Tab: Learnings | 2nd Tab: Thinksheets -->
   <nav class="top-tabs" aria-label="Main Navigation">
     <button type="button" class="tab-btn active" id="tabLearnings">
-      🎓 Learnings & Lessons <span class="tab-badge">10 Topics</span>
+      🎓 Learnings & Lessons <span class="tab-badge">50 Topics</span>
     </button>
     <button type="button" class="tab-btn" id="tabWorksheets">
       📝 200 Thinksheets <span class="tab-badge">Practice</span>
@@ -1073,18 +1073,26 @@
 
   <aside id="sidebar">
     <div class="sidebar-mobile-head">
-      <strong id="sidebarMobileTitle">🎓 10 Concept Lessons</strong>
+      <strong id="sidebarMobileTitle">🎓 50 Concept Lessons</strong>
       <button type="button" class="btn" id="btnCloseMenu" style="min-height:38px; padding:6px 12px;">✕ Close</button>
     </div>
 
     <!-- Learnings Sidebar Controls -->
     <div class="sidebar-controls" id="learnControls">
-      <div style="font-size:13px; font-weight:800; color:#312e81; padding:4px 2px;">
-        Choose a Concept to Master! 🚀
-      </div>
-      <div style="font-size:12px; color:#64748b; line-height:1.4;">
-        Every Thinksheet uses these 10 superpowers. Play with the animations, try the mini-quiz, and earn badges!
-      </div>
+      <input type="text" id="learnSearchInput" placeholder="🔍 Find any of 50 lessons..." />
+      <select id="learnCatSelect">
+        <option value="all">All 10 Categories (50 Topics)</option>
+        <option value="Number Series">🔢 Number Series (5)</option>
+        <option value="Secret Code">🔐 Secret Code (5)</option>
+        <option value="Odd One Out">🧐 Odd One Out (5)</option>
+        <option value="Direction Sense">🧭 Direction Sense (5)</option>
+        <option value="Ranking & Lines">🏅 Ranking & Lines (5)</option>
+        <option value="Clocks & Calendars">⏰ Clocks & Calendars (5)</option>
+        <option value="Magic Operators">✨ Magic Operators (5)</option>
+        <option value="Balance Puzzles">⚖️ Balance Puzzles (5)</option>
+        <option value="Robot Algorithm">🤖 Robot Algorithm (5)</option>
+        <option value="Logic Detective">🕵️ Logic Detective (5)</option>
+      </select>
     </div>
 
     <!-- Worksheets Sidebar Controls -->
@@ -1157,222 +1165,7 @@
   // ===========================
   // 1. LEARNING LESSONS DATA (10 Categories matching the 10 Thinksheet Generators)
   // ===========================
-  const LESSONS = [
-    {
-      id: 0,
-      icon: "🔢",
-      title: "Number Series",
-      tagline: "Become a Pattern Detective and spot the secret jump!",
-      heroDesc: "Numbers love playing hide-and-seek! When you look at the gap (jump) between numbers, the secret rule pops right out.",
-      story: "Imagine a frog named <strong>Hoppy</strong> jumping on lily pads: <strong>5 → 9 → 13 → 17 → ?</strong>. Hoppy jumps <strong>+4</strong> every single time! Sometimes the frog jumps bigger each turn (+2, +3, +4…), or there are <em>two frogs</em> taking turns!",
-      tricks: [
-        { title: "Trick 1: Same Jump", desc: "Subtract neighbor numbers. If every gap is +5, just add +5 to the last number!" },
-        { title: "Trick 2: Growing Jump", desc: "Look at the jumps themselves: +2, +3, +4, +5... the next jump grows by +1!" },
-        { title: "Trick 3: Multiply + Add", desc: "If numbers grow super fast, try ×2 then +1 or +2!" },
-        { title: "Trick 4: Two Patterns", desc: "If numbers go UP, DOWN, UP, DOWN — check spots 1, 3, 5 separately from 2, 4, 6!" }
-      ],
-      labId: "series",
-      miniQ: {
-        prompt: "What comes next?  3,  6,  11,  18,  ?",
-        hint: "Check the jumps: +3, +5, +7, ...",
-        options: ["25", "27", "28", "30"],
-        answer: 1,
-        exp: "The jumps are odd numbers going up by 2: +3, +5, +7, so the next jump is +9! 18 + 9 = 27."
-      }
-    },
-    {
-      id: 1,
-      icon: "🔐",
-      title: "Secret Code",
-      tagline: "Crack spy messages by shifting the alphabet!",
-      heroDesc: "Every letter has a best friend a few steps ahead in the alphabet. Count the shift once, and you can decode ANY spy word!",
-      story: "Spies love shifting letters! If the shift is <strong>+2</strong>, then <strong>A</strong> turns into <strong>C</strong>, <strong>B</strong> turns into <strong>D</strong>, and <strong>CAT</strong> turns into <strong>ECV</strong>! And when you pass <strong>Z</strong>, you wrap right back around to <strong>A</strong>!",
-      tricks: [
-        { title: "Trick 1: Test the 1st Letter", desc: "Compare the first letter of the word and its code to find the shift (+1, +2, +3...)." },
-        { title: "Trick 2: Double-Check Letter 2", desc: "Make sure the second letter uses the exact same jump!" },
-        { title: "Trick 3: Wrap Around Z", desc: "After Z comes A, B, C! Like a circle of letters." },
-        { title: "Trick 4: Fingers Work Great", desc: "Touch the starting letter and count hops out loud so you never miss by 1." }
-      ],
-      labId: "code",
-      miniQ: {
-        prompt: "If DOG is coded as EPH (+1), how is CAT coded?",
-        hint: "Move C, A, and T forward by 1 letter each!",
-        options: ["DBU", "DBS", "ECU", "BZS"],
-        answer: 0,
-        exp: "C→D, A→B, T→U! So CAT becomes DBU."
-      }
-    },
-    {
-      id: 2,
-      icon: "🧐",
-      title: "Odd One Out",
-      tagline: "Spot the cheeky imposter hiding in the group!",
-      heroDesc: "Three things always share a secret team rule (like 'all are prime numbers' or 'all are 2D shapes'). One is an imposter!",
-      story: "Picture a party with <strong>Square, Rectangle, Rhombus</strong>, and <strong>Cube</strong>. Square, Rectangle, and Rhombus are flat 2D shapes drawn on paper. <strong>Cube</strong> popped into 3D! Bye-bye, imposter Cube!",
-      tricks: [
-        { title: "Check Math Clues", desc: "Are 3 of them even? Multiples of 5? Squares (16, 25, 36)? Prime numbers?" },
-        { title: "Check 2D vs 3D", desc: "Flat shapes (Square, Circle) vs solid objects (Cube, Sphere)." },
-        { title: "Check What They Measure", desc: "Length (m, cm, km) vs Weight (kg, g) vs Time (sec, min)." },
-        { title: "Check Letter Jumps", desc: "ACE (+2,+2) and BDF (+2,+2) match, while DGH (+3,+1) sneaks in!" }
-      ],
-      labId: "odd",
-      miniQ: {
-        prompt: "Which number is the Odd One Out?  16,  25,  36,  42",
-        hint: "Think about multiplication twins: 4×4, 5×5, 6×6...",
-        options: ["16", "25", "36", "42"],
-        answer: 3,
-        exp: "16 (4×4), 25 (5×5), and 36 (6×6) are square numbers. 42 is NOT a square number!"
-      }
-    },
-    {
-      id: 3,
-      icon: "🧭",
-      title: "Direction Sense",
-      tagline: "Spin your compass and never get lost again!",
-      heroDesc: "Remember 'Never Eat Soggy Waffles' (North → East → South → West going clockwise). Every RIGHT turn spins you 90° clockwise!",
-      story: "Stand up like an explorer! Face <strong>North (up)</strong>. Turn <strong>RIGHT</strong> (clockwise) → now you face <strong>East</strong>! Turn <strong>LEFT</strong> (counter-clockwise) → back to <strong>North</strong>!",
-      tricks: [
-        { title: "N-E-S-W Clockwise", desc: "North (12 o'clock), East (3), South (6), West (9)." },
-        { title: "RIGHT = Clockwise", desc: "Follow the clock hands: N → E → S → W → N." },
-        { title: "LEFT = Backward", desc: "Go against the clock: N → W → S → E → N." },
-        { title: "Cancel Opposites!", desc: "A RIGHT turn followed by a LEFT turn cancels out — you face the same way!" }
-      ],
-      labId: "direction",
-      miniQ: {
-        prompt: "Maya faces South. She turns RIGHT once. Which way is she facing now?",
-        hint: "Clockwise from South (6 o'clock) goes to 9 o'clock!",
-        options: ["North", "East", "West", "South"],
-        answer: 2,
-        exp: "Going clockwise (N → E → S → W), one RIGHT turn from South brings Maya to West!"
-      }
-    },
-    {
-      id: 4,
-      icon: "🏅",
-      title: "Ranking & Lines",
-      tagline: "Master the 'Don't Count Me Twice!' superpower!",
-      heroDesc: "When someone tells you their spot from the FRONT and from the BACK, they accidentally got counted in BOTH numbers!",
-      story: "Imagine <strong>5 kids</strong> in a line. Leo is in the middle: <strong>3rd from the front</strong> AND <strong>3rd from the back</strong>. Does 3 + 3 = 6 kids? NO! We counted Leo twice, so we subtract 1: <strong>3 + 3 − 1 = 5 kids!</strong>",
-      tricks: [
-        { title: "Find Total Kids", desc: "Total = (Front + Back) − 1. Always subtract 1 so the hero isn't counted twice!" },
-        { title: "Find Spot From Back", desc: "Back = (Total − Front) + 1. Always add 1 back at the end!" },
-        { title: "Draw Dots!", desc: "For small numbers, draw ○ ○ ★ ○ ○ to SEE it with your eyes!" }
-      ],
-      labId: "ranking",
-      miniQ: {
-        prompt: "Rohan is 6th from the front and 4th from the back. How many kids are in the line?",
-        hint: "Use Total = (Front + Back) − 1!",
-        options: ["8", "9", "10", "11"],
-        answer: 1,
-        exp: "(6 + 4) − 1 = 9 kids! Subtracting 1 removes the double-count of Rohan."
-      }
-    },
-    {
-      id: 5,
-      icon: "⏰",
-      title: "Clocks & Calendars",
-      tagline: "Jump across days and minutes using the Magic 7!",
-      heroDesc: "Every 7 days brings you right back to the SAME day of the week. For clocks, 60 minutes = 1 full hour!",
-      story: "Suppose today is <strong>Monday</strong>. Jump <strong>7 days</strong> → still Monday! Jump <strong>14 days</strong> → still Monday! So for <strong>10 days</strong>, ignore the 7 (remainder 3) and just hop <strong>3 days forward</strong>: Tue, Wed, <strong>Thursday!</strong>",
-      tricks: [
-        { title: "Calendar Shortcut: ÷ 7", desc: "Divide the extra days by 7 and ONLY count the remainder forward!" },
-        { title: "Same Day Every Week", desc: "Day +7, +14, +21, +28 always land on the exact same weekday." },
-        { title: "Clock Rule: 60 Min = 1 Hr", desc: "Turn 75 mins into 1 hr 15 min before adding to the start time!" }
-      ],
-      labId: "clock",
-      miniQ: {
-        prompt: "If today is Tuesday, what day will it be in 15 days?",
-        hint: "14 is 2 full weeks (Tuesday again). Add just 1 extra day!",
-        options: ["Monday", "Tuesday", "Wednesday", "Thursday"],
-        answer: 2,
-        exp: "15 ÷ 7 leaves remainder 1. Counting 1 day after Tuesday gives Wednesday!"
-      }
-    },
-    {
-      id: 6,
-      icon: "✨",
-      title: "Magic Operators",
-      tagline: "Unlock secret math buttons like ★ and #!",
-      heroDesc: "In puzzle land, a weird symbol like ★ doesn't mean regular plus or times — it's a SECRET recipe waiting for you to crack it!",
-      story: "If a wizard says <strong>2 ★ 3 = 7</strong> and <strong>4 ★ 5 = 21</strong>, test recipes! Try multiplying first: 2×3 = 6 (so close to 7! just +1!). Check 4×5 = 20 (+1 = 21!). BOOM — the secret recipe is <strong>(a × b) + 1</strong>!",
-      tricks: [
-        { title: "Step 1: Multiply First", desc: "Is the answer bigger than a+b? Try a×b and see how much is left over!" },
-        { title: "Step 2: Add Then Double", desc: "Check if (a + b) × 2 matches both clues." },
-        { title: "Step 3: Test Both Clues", desc: "Your secret recipe MUST work on Clue 1 AND Clue 2 before you solve the question!" }
-      ],
-      labId: "operator",
-      miniQ: {
-        prompt: "If  a # b  means  (a + b) × 2, what is  3 # 4 ?",
-        hint: "Add 3 + 4 first, then multiply by 2!",
-        options: ["11", "12", "14", "24"],
-        answer: 2,
-        exp: "(3 + 4) × 2 = 7 × 2 = 14!"
-      }
-    },
-    {
-      id: 7,
-      icon: "⚖️",
-      title: "Balance Puzzles",
-      tagline: "Weigh stars and circles like a math wizard!",
-      heroDesc: "When you have two clues with symbols, subtract the SMALL clue from the BIG clue to watch extra symbols vanish!",
-      story: "Look at these two clues:<br/>Clue 1: <strong>★ + ★ + ● = 14</strong><br/>Clue 2: <strong>★ + ● = 9</strong><br/>Cover up one ★ and one ● from Clue 1 (that equals 9!). Only one ★ is left: <strong>14 − 9 = 5!</strong>",
-      tricks: [
-        { title: "Subtract Matching Twins", desc: "If both clues share ★ + ●, subtract them so only ONE symbol stays!" },
-        { title: "Plug It Back In", desc: "Once you know ★ = 5, put 5 into ★ + ● = 9 to easily find ● = 4!" },
-        { title: "Always Check!", desc: "Test your numbers back in Clue 1 to make sure it adds up right." }
-      ],
-      labId: "balance",
-      miniQ: {
-        prompt: "★ + ★ + ● = 16  and  ★ + ● = 10.  What is ★ ?",
-        hint: "Subtract the bottom clue from the top clue!",
-        options: ["4", "5", "6", "8"],
-        answer: 2,
-        exp: "Removing (★ + ● = 10) leaves just one ★ = 16 − 10 = 6!"
-      }
-    },
-    {
-      id: 8,
-      icon: "🤖",
-      title: "Robot Algorithm",
-      tagline: "Think like a computer programmer step by step!",
-      heroDesc: "Robots NEVER skip steps or guess! They feed a number X into Step 1, take the brand-new answer into Step 2, and keep going to the end.",
-      story: "Our robot <strong>Beep-Boop</strong> grabs <strong>X = 3</strong>. Machine 1 says <strong>(+4)</strong> → Beep-Boop holds <strong>7</strong>! Machine 2 says <strong>(×2)</strong> → now <strong>14</strong>! Machine 3 says <strong>(−1)</strong> → out pops <strong>13!</strong>",
-      tricks: [
-        { title: "Update X Every Step", desc: "Write down the NEW number after each box so your brain doesn't lose track." },
-        { title: "Strictly Left-to-Right", desc: "Follow the arrow order 1 → 2 → 3 → 4, even if × is after +!" },
-        { title: "Watch the Signs", desc: "Double-check whether a step says + (add), − (subtract), or × (multiply)." }
-      ],
-      labId: "robot",
-      miniQ: {
-        prompt: "Start X = 4  →  (+2)  →  (×3)  →  (−5)  →  ?",
-        hint: "4+2=6, then 6×3=18, then 18−5=?",
-        options: ["11", "13", "15", "17"],
-        answer: 1,
-        exp: "4 + 2 = 6  →  6 × 3 = 18  →  18 − 5 = 13!"
-      }
-    },
-    {
-      id: 9,
-      icon: "🕵️",
-      title: "Logic Detective",
-      tagline: "Stack the clues to solve who is tallest or fastest!",
-      heroDesc: "Don't try to hold 4 names in your head at once! Put them in a line from BIGGEST to SMALLEST as you read each clue.",
-      story: "Clue: 'Leo is taller than Sam. Maya is shorter than Sam. Zara is taller than Leo.' Build your tower one brick at a time: <strong>Zara > Leo > Sam > Maya</strong>. Now ANY question is super easy!",
-      tricks: [
-        { title: "Use > or Draw Bars", desc: "Draw short/tall stick figures or write A > B > C." },
-        { title: "Glue Middle Clues", desc: "'Between A and B' means A — X — B." },
-        { title: "Read the Question Twice!", desc: "Check if it asks for TALLEST, SHORTEST, 1st, or 2nd!" }
-      ],
-      labId: "detective",
-      miniQ: {
-        prompt: "Aarav > Maya,  Maya > Diya,  Kabir > Aarav. Who is the SHORTEST?",
-        hint: "Line them up from tallest to shortest: Kabir > Aarav > Maya > Diya.",
-        options: ["Kabir", "Aarav", "Maya", "Diya"],
-        answer: 3,
-        exp: "In order from tallest to shortest: Kabir > Aarav > Maya > Diya. Diya is the shortest!"
-      }
-    }
-  ];
+  const LESSONS = [{"id": 0, "cat": "Number Series", "icon": "🔢", "title": "Same-Jump Patterns (+ / −)", "heroDesc": "Spot the steady step when numbers go up or down by the exact same amount every single time!", "story": "Hoppy the frog jumps on lily pads: <strong>5 → 9 → 13 → 17 → ?</strong>. Every jump is <strong>+4</strong>! Subtract any two neighbors to find the frog's exact jump size.", "tricks": [{"title": "Subtract Neighbors", "desc": "9 − 5 = 4, 13 − 9 = 4. Always check two pairs to be sure!"}, {"title": "Watch Going Down", "desc": "If numbers shrink (40, 35, 30), the rule is −5 instead of +5."}], "labId": "series", "miniQ": {"prompt": "Find the next number:  7,  13,  19,  25,  ?", "hint": "Find the gap between 7 and 13.", "options": ["29", "30", "31", "33"], "answer": 2, "exp": "Every number goes up by +6! 25 + 6 = 31."}}, {"id": 1, "cat": "Number Series", "icon": "📈", "title": "Growing-Jump Patterns", "heroDesc": "Sometimes the jump itself gets bigger or smaller each turn!", "story": "Hoppy gets stronger every hop! First jump <strong>+2</strong>, then <strong>+3</strong>, then <strong>+4</strong>, then <strong>+5</strong>: <strong>2 → 4 → 7 → 11 → ?</strong>. Look at the <em>row of jumps</em> to see what comes next!", "tricks": [{"title": "Write Jumps Above Arrows", "desc": "Write +2, +3, +4 above the gaps so the hidden jump pattern pops out."}, {"title": "Double Check Next Jump", "desc": "Add the next jump (+5) to the LAST number (11 + 5 = 16)."}], "labId": "series", "miniQ": {"prompt": "What comes next?  3,  6,  11,  18,  ?", "hint": "The jumps are +3, +5, +7, ...", "options": ["25", "27", "28", "30"], "answer": 1, "exp": "Jumps grow by +2 each time: +3, +5, +7, +9. So 18 + 9 = 27!"}}, {"id": 2, "cat": "Number Series", "icon": "⚡", "title": "Multiply & Add (×2 + b)", "heroDesc": "When numbers zoom up super fast, multiplication is hiding inside!", "story": "If you see <strong>3 → 7 → 15 → 31 → ?</strong>, adding won't look steady. Try <strong>×2 then +1</strong>: (3×2)+1 = 7, (7×2)+1 = 15, (15×2)+1 = 31!", "tricks": [{"title": "Test ×2 First", "desc": "Double the number and see how close it lands to the next number."}, {"title": "Find the Leftover", "desc": "Whatever is missing after ×2 is your secret +b (like +1, +2, or +3)."}], "labId": "series", "miniQ": {"prompt": "Rule is ×2 then +2:  2,  6,  14,  30,  ?", "hint": "Double 30, then add 2!", "options": ["58", "60", "62", "64"], "answer": 2, "exp": "(30 × 2) + 2 = 60 + 2 = 62!"}}, {"id": 3, "cat": "Number Series", "icon": "🔀", "title": "Two Alternating Patterns", "heroDesc": "Two separate teams are taking turns in the same number line!", "story": "Numbers jump UP, DOWN, UP, DOWN: <strong>5, 40, 9, 37, 13, ?</strong>. Team A (spots 1, 3, 5) goes 5 → 9 → 13 (+4). Team B (spots 2, 4, 6) goes 40 → 37 → <strong>34 (−3)</strong>!", "tricks": [{"title": "Circle Every Other Number", "desc": "Split the list into Odd Spots (1, 3, 5) and Even Spots (2, 4, 6)."}, {"title": "Ignore the Other Team", "desc": "To find spot #6, only look at spots #2 and #4!"}], "labId": "series", "miniQ": {"prompt": "Find the missing number:  10,  50,  15,  45,  20,  ?", "hint": "Look only at 50, 45, ?", "options": ["25", "35", "40", "42"], "answer": 2, "exp": "Even spots (2, 4, 6) go −5 each time: 50 → 45 → 40!"}}, {"id": 4, "cat": "Number Series", "icon": "⬜", "title": "Square & Skip-Count Series", "heroDesc": "Recognize famous number families like 1, 4, 9, 16, 25 and 36!", "story": "Square numbers are made by multiplying a number by itself: <strong>1×1=1, 2×2=4, 3×3=9, 4×4=16, 5×5=25, 6×6=36</strong>. They show up in Olympiads all the time!", "tricks": [{"title": "Memorize Up to 10×10", "desc": "1, 4, 9, 16, 25, 36, 49, 64, 81, 100 — know them on sight!"}, {"title": "Odd-Number Secret", "desc": "Square jumps are always odd: +3, +5, +7, +9, +11..."}], "labId": "series", "miniQ": {"prompt": "What is the next square number?  9,  16,  25,  36,  ?", "hint": "3×3, 4×4, 5×5, 6×6, so next is 7×7!", "options": ["42", "45", "48", "49"], "answer": 3, "exp": "7 × 7 = 49!"}}, {"id": 5, "cat": "Secret Code", "icon": "🔐", "title": "Shift +1 Forward Code", "heroDesc": "Every letter moves just ONE step forward to its next-door neighbor!", "story": "In a +1 spy code, <strong>A→B, B→C, C→D</strong>. So <strong>DOG</strong> becomes <strong>EPH</strong>. Easy peasy!", "tricks": [{"title": "Say the Next Letter", "desc": "Point at each letter and simply say the letter right after it in the ABCs."}, {"title": "Check First & Last", "desc": "Usually checking the first and last letter lets you spot the right option fast!"}], "labId": "code", "miniQ": {"prompt": "In a +1 code, how is CAT written?", "hint": "Next letter after C, A, T.", "options": ["DBU", "DBS", "BZS", "ECV"], "answer": 0, "exp": "C→D, A→B, T→U gives DBU!"}}, {"id": 6, "cat": "Secret Code", "icon": "🔑", "title": "Multi-Step Shift (+2, +3, +4)", "heroDesc": "Count multiple hops forward in the alphabet to crack tougher codes!", "story": "If <strong>A→D</strong>, that's a <strong>+3</strong> hop (B, C, D). Apply the exact same +3 hop to every letter in the secret word!", "tricks": [{"title": "Count Hops, Not Letters", "desc": "From A to C is 2 hops (B=1, C=2), so shift is +2."}, {"title": "Test Two Letters", "desc": "Always verify Letter 1 and Letter 2 have the same jump."}], "labId": "code", "miniQ": {"prompt": "If A→C (+2), what is the code for BIG?", "hint": "Move B, I, and G forward by 2 spots each.", "options": ["DKI", "CHK", "DJH", "EKI"], "answer": 0, "exp": "B(+2)=D, I(+2)=K, G(+2)=I → DKI!"}}, {"id": 7, "cat": "Secret Code", "icon": "🔄", "title": "Wrap-Around Z → A Wheel", "heroDesc": "When you run past Z, the alphabet loops right back to A!", "story": "Think of the alphabet as a giant <strong>clock circle</strong>. After <strong>Z</strong> comes <strong>A</strong>, then <strong>B</strong>, then <strong>C</strong>! So <strong>Y + 3 = B</strong> (Z, A, B).", "tricks": [{"title": "Z + 1 = A", "desc": "Never stop at Z — just loop back to the start of the alphabet."}, {"title": "Use Fingers Around Z", "desc": "For Z + 2: count A (1), B (2) → B!"}], "labId": "code", "miniQ": {"prompt": "In a +2 code, what does the letter Y turn into?", "hint": "Hop 1: Z, Hop 2: ?", "options": ["Z", "A", "B", "C"], "answer": 1, "exp": "Y → Z (1) → A (2)! So Y becomes A."}}, {"id": 8, "cat": "Secret Code", "icon": "⏪", "title": "Reverse / Backward Decoding", "heroDesc": "Sometimes you are given the coded word and must go BACKWARD!", "story": "If a spy sent you <strong>DBU</strong> using a <strong>+1</strong> code, you undo it by doing <strong>−1</strong>: D→C, B→A, U→T = <strong>CAT</strong>!", "tricks": [{"title": "Do the Opposite", "desc": "To decode a +2 message, jump −2 backwards."}, {"title": "Check Forward", "desc": "Re-encode your answer to make 100% sure it matches the clue!"}], "labId": "code", "miniQ": {"prompt": "A message was coded with +1 and says EPH. What is the real word?", "hint": "Move E, P, H backward by 1 letter!", "options": ["DOG", "FQI", "COG", "DPI"], "answer": 0, "exp": "E→D, P→O, H→G = DOG!"}}, {"id": 9, "cat": "Secret Code", "icon": "🏷️", "title": "Letter-to-Number Codes (A=1)", "heroDesc": "Turn letters into their secret seat numbers from 1 to 26!", "story": "Remember the <strong>EJOTY</strong> shortcut: <strong>E=5, J=10, O=15, T=20, Y=25</strong>! That way you never have to count all the way from A!", "tricks": [{"title": "Learn EJOTY (5-10-15-20-25)", "desc": "Need K? Just one after J(10), so K = 11!"}, {"title": "Sum the Word", "desc": "Some puzzles add the letter numbers: CAT = 3+1+20 = 24."}], "labId": "code", "miniQ": {"prompt": "If A=1, B=2, C=3, what is the total value of CAB?", "hint": "Add C(3) + A(1) + B(2).", "options": ["5", "6", "7", "8"], "answer": 1, "exp": "3 + 1 + 2 = 6!"}}, {"id": 10, "cat": "Odd One Out", "icon": "🧐", "title": "Square vs Non-Square Numbers", "heroDesc": "Spot the number that can't make a neat square grid!", "story": "<strong>16 (4×4), 25 (5×5), 36 (6×6)</strong> are square numbers. <strong>42</strong> is an imposter because no whole number times itself equals 42!", "tricks": [{"title": "Check Doubles", "desc": "Ask: 'Can I write this as __ × __ using the same number?'"}, {"title": "Last Digit Clue", "desc": "Square numbers NEVER end in 2, 3, 7, or 8!"}], "labId": "odd", "miniQ": {"prompt": "Which one is the Odd One Out?  16,  25,  36,  42", "hint": "One of them is NOT a square number.", "options": ["16", "25", "36", "42"], "answer": 3, "exp": "16, 25, and 36 are square numbers; 42 is not!"}}, {"id": 11, "cat": "Odd One Out", "icon": "🌟", "title": "Prime vs Composite Numbers", "heroDesc": "Primes only divide by 1 and themselves — spot the sneaky one that splits!", "story": "<strong>11, 13, 17</strong> are prime superheroes (they refuse to split!). <strong>21</strong> is NOT prime because <strong>3 × 7 = 21</strong>!", "tricks": [{"title": "Test ÷2, ÷3, ÷5", "desc": "Check if a number is in the 3s, 5s, or 7s times table."}, {"title": "21, 27, 33 Trap", "desc": "Odd numbers aren't always prime — watch out for multiples of 3!"}], "labId": "odd", "miniQ": {"prompt": "Find the Odd One Out:  11,  13,  17,  21", "hint": "Which one can be divided by 3?", "options": ["11", "13", "17", "21"], "answer": 3, "exp": "21 = 3 × 7, so it is composite while the others are prime!"}}, {"id": 12, "cat": "Odd One Out", "icon": "🧊", "title": "2D Flat vs 3D Solid Shapes", "heroDesc": "Separate flat paper shapes from objects you can hold in your hand!", "story": "<strong>Square, Rectangle, Rhombus</strong> are flat 2D drawings. A <strong>Cube</strong> is a solid 3D box with height, width, and depth!", "tricks": [{"title": "Straight vs Curved", "desc": "Triangle, Pentagon, Hexagon have straight sides; Circle is curved."}, {"title": "Flat vs Solid", "desc": "2D = flat (Circle, Square), 3D = solid (Sphere, Cube, Cone)."}], "labId": "odd", "miniQ": {"prompt": "Which shape does NOT belong?  Square, Rectangle, Rhombus, Cube", "hint": "Think 2D vs 3D!", "options": ["Square", "Rectangle", "Rhombus", "Cube"], "answer": 3, "exp": "Cube is a 3D solid; the other three are flat 2D shapes!"}}, {"id": 13, "cat": "Odd One Out", "icon": "📏", "title": "Measurement Units & Science", "heroDesc": "Group things by what they measure (length, weight, time) or what they are!", "story": "<strong>Meter, Centimeter, Kilometer</strong> all measure <em>length</em>. <strong>Kilogram</strong> measures <em>weight</em>! And in space, <strong>Mars, Venus, Saturn</strong> are planets while the <strong>Moon</strong> is a satellite.", "tricks": [{"title": "Ask 'What Is It?'", "desc": "Name the category of the first two items, then test items 3 and 4."}, {"title": "Length vs Weight", "desc": "m/cm/km = length; g/kg = weight; L/mL = liquid."}], "labId": "odd", "miniQ": {"prompt": "Pick the Odd One Out:  Meter, Centimeter, Kilometer, Kilogram", "hint": "Three measure length!", "options": ["Meter", "Centimeter", "Kilometer", "Kilogram"], "answer": 3, "exp": "Kilogram measures weight; the others measure length!"}}, {"id": 14, "cat": "Odd One Out", "icon": "🔤", "title": "Letter-Jump Triplets", "heroDesc": "Compare the alphabet gaps inside 3-letter groups like ACE, BDF, CEG!", "story": "<strong>ACE</strong> jumps +2, +2. <strong>BDF</strong> jumps +2, +2. <strong>CEG</strong> jumps +2, +2. But <strong>DGH</strong> jumps +3, +1 — caught red-handed!", "tricks": [{"title": "Check Both Gaps", "desc": "Write the jump from letter 1→2 and letter 2→3."}, {"title": "Same Trick for Digits", "desc": "Works on 135, 246, 357 (+2,+2) vs 469 (+2,+3)!"}], "labId": "odd", "miniQ": {"prompt": "Odd One Out:  135,  246,  357,  469", "hint": "Check the digit jumps inside each number.", "options": ["135", "246", "357", "469"], "answer": 3, "exp": "135, 246, and 357 go +2, +2. 469 goes +2, +3!"}}, {"id": 15, "cat": "Direction Sense", "icon": "🧭", "title": "The 4 Cardinal Directions", "heroDesc": "Learn North, East, South, West clockwise like a clock face!", "story": "Remember <strong>Never Eat Soggy Waffles</strong>: <strong>North</strong> (12 o'clock / Up), <strong>East</strong> (3 / Right), <strong>South</strong> (6 / Down), <strong>West</strong> (9 / Left).", "tricks": [{"title": "N ↔ S, E ↔ W", "desc": "North is opposite South; East is opposite West."}, {"title": "Draw a Plus (+)", "desc": "Sketch a quick + on scratch paper before moving."}], "labId": "direction", "miniQ": {"prompt": "Which direction is directly opposite to East?", "hint": "Think 3 o'clock vs 9 o'clock.", "options": ["North", "South", "West", "East"], "answer": 2, "exp": "West is directly opposite to East!"}}, {"id": 16, "cat": "Direction Sense", "icon": "↻", "title": "Turning RIGHT (Clockwise)", "heroDesc": "Every RIGHT turn spins you 90° the same way clock hands move!", "story": "Follow the clock: <strong>N → E → S → W → N</strong>. Facing South and turning RIGHT spins you to <strong>West</strong>!", "tricks": [{"title": "Clock Hands = RIGHT", "desc": "Always step one letter forward in N-E-S-W."}, {"title": "Practice Standing Up", "desc": "Turn your own body to feel LEFT vs RIGHT!"}], "labId": "direction", "miniQ": {"prompt": "Facing North, you turn RIGHT once. Where are you facing?", "hint": "One step clockwise from North.", "options": ["East", "West", "South", "North"], "answer": 0, "exp": "Clockwise from North leads straight to East!"}}, {"id": 17, "cat": "Direction Sense", "icon": "↺", "title": "Turning LEFT (Counter-Clockwise)", "heroDesc": "Every LEFT turn spins you 90° backward against the clock!", "story": "Go backward in N-E-S-W: <strong>N → W → S → E → N</strong>. Facing East and turning LEFT points you straight back to <strong>North</strong>!", "tricks": [{"title": "Anti-Clockwise = LEFT", "desc": "Step backward around the compass circle."}, {"title": "West Left = South", "desc": "Imagine looking left from 9 o'clock — you face 6 o'clock (South)."}], "labId": "direction", "miniQ": {"prompt": "Facing South, you turn LEFT once. Which direction is that?", "hint": "Go backward from 6 o'clock to 3 o'clock.", "options": ["North", "East", "West", "South"], "answer": 1, "exp": "Counter-clockwise from South goes to East!"}}, {"id": 18, "cat": "Direction Sense", "icon": "⚖️", "title": "Canceling Opposite Turns", "heroDesc": "One RIGHT turn + one LEFT turn cancel out like magic!", "story": "If Aarav faces North, turns <strong>RIGHT</strong> (East), then turns <strong>LEFT</strong> (North), he's facing <strong>North</strong> again! Save time by crossing out R + L pairs!", "tricks": [{"title": "R + L = 0", "desc": "Any Right-Left pair cancels out completely!"}, {"title": "Ignore Distances for Facing", "desc": "If a question asks 'which direction is he facing?', ignore the meters walked!"}], "labId": "direction", "miniQ": {"prompt": "Liam faces West, turns RIGHT, then turns LEFT. Which way is he facing?", "hint": "RIGHT and LEFT cancel each other!", "options": ["North", "East", "South", "West"], "answer": 3, "exp": "Turning right then left brings Liam right back to West!"}}, {"id": 19, "cat": "Direction Sense", "icon": "🔁", "title": "Two Turns = U-Turn (180°)", "heroDesc": "Two RIGHT turns (or two LEFT turns) spin you completely around!", "story": "Facing <strong>North</strong>? Turn RIGHT twice (N → E → <strong>S</strong>) and you face the exact opposite direction: <strong>South</strong>!", "tricks": [{"title": "R + R = Opposite", "desc": "Same for L + L — both make a 180° U-turn."}, {"title": "4 Turns = Full Circle", "desc": "4 right turns always bring you back where you started."}], "labId": "direction", "miniQ": {"prompt": "Diya faces East and turns RIGHT twice. Which direction now?", "hint": "Two right turns = opposite of East!", "options": ["North", "South", "West", "East"], "answer": 2, "exp": "East → South → West!"}}, {"id": 20, "cat": "Ranking & Lines", "icon": "🏅", "title": "Don't Count Me Twice!", "heroDesc": "Learn why we subtract 1 when combining Front + Back!", "story": "Leo is <strong>3rd from front</strong> and <strong>3rd from back</strong>. Adding 3 + 3 counts Leo TWICE! Subtract 1 so Leo counts once: <strong>3 + 3 − 1 = 5 kids!</strong>", "tricks": [{"title": "Golden Formula", "desc": "Total = (Front + Back) − 1."}, {"title": "Use Small Dots", "desc": "○ ○ ★ ○ ○ shows visually why there are 5, not 6!"}], "labId": "ranking", "miniQ": {"prompt": "Rohan is 6th from the front and 4th from the back. Total kids?", "hint": "(6 + 4) − 1", "options": ["8", "9", "10", "11"], "answer": 1, "exp": "6 + 4 − 1 = 9 kids!"}}, {"id": 21, "cat": "Ranking & Lines", "icon": "↔️", "title": "Finding Spot From the Back", "heroDesc": "Flip the formula to find your rank from the opposite end!", "story": "In a row of <strong>10 kids</strong>, Maya is <strong>4th from the left</strong>. How many kids are to her right? 10 − 4 = 6. Add 1 for Maya herself: <strong>6 + 1 = 7th from the right!</strong>", "tricks": [{"title": "Opposite Formula", "desc": "Other End = (Total − Given Spot) + 1."}, {"title": "Check Both Ends", "desc": "4 + 7 − 1 = 10 — matches the total!"}], "labId": "ranking", "miniQ": {"prompt": "12 kids stand in a line. Zara is 5th from the front. Spot from back?", "hint": "(12 − 5) + 1", "options": ["6th", "7th", "8th", "9th"], "answer": 2, "exp": "(12 − 5) + 1 = 8th from the back!"}}, {"id": 22, "cat": "Ranking & Lines", "icon": "🧮", "title": "Counting Kids Ahead & Behind", "heroDesc": "Turn your rank into exact counts of kids standing in front or behind you!", "story": "If you are <strong>7th from the front</strong>, there are <strong>6 kids</strong> standing in front of you! (Always rank minus 1!)", "tricks": [{"title": "Ahead = Rank − 1", "desc": "1st place has 0 kids ahead. 7th place has 6 kids ahead."}, {"title": "Behind = Total − Rank", "desc": "In 10 kids, 7th place has 10 − 7 = 3 kids behind."}], "labId": "ranking", "miniQ": {"prompt": "In a line of 15 kids, Kabir is 9th from the front. How many kids are behind him?", "hint": "15 − 9 = ?", "options": ["5", "6", "7", "8"], "answer": 1, "exp": "15 − 9 = 6 kids standing behind Kabir!"}}, {"id": 23, "cat": "Ranking & Lines", "icon": "🎯", "title": "Finding the Exact Middle Kid", "heroDesc": "When the total is odd, there is always one superstar standing dead center!", "story": "With <strong>7 kids</strong>, 3 stand on the left, 3 on the right, and kid <strong>#4</strong> stands right in the middle!", "tricks": [{"title": "Middle Formula", "desc": "Middle Spot = (Total + 1) ÷ 2 (works for odd totals)."}, {"title": "Check Symmetry", "desc": "Same number of kids on both sides!"}], "labId": "ranking", "miniQ": {"prompt": "9 kids stand in a row. Which position is exactly in the middle?", "hint": "(9 + 1) ÷ 2", "options": ["4th", "5th", "6th", "7th"], "answer": 1, "exp": "(9 + 1) ÷ 2 = 5th! Four kids on left, four on right."}}, {"id": 24, "cat": "Ranking & Lines", "icon": "🔍", "title": "Kids Between Two Friends", "heroDesc": "Count only the friends standing strictly between two positions!", "story": "Maya is <strong>3rd</strong> and Sam is <strong>7th</strong>. Who is strictly between them? #4, #5, and #6 — that's <strong>3 kids</strong>! (7 − 3 − 1 = 3).", "tricks": [{"title": "Between Formula", "desc": "Bigger Rank − Smaller Rank − 1."}, {"title": "Don't Include Endpoints", "desc": "Don't count Maya or Sam themselves!"}], "labId": "ranking", "miniQ": {"prompt": "Leo is 4th and Nisha is 9th in line. How many kids are between them?", "hint": "9 − 4 − 1", "options": ["3", "4", "5", "6"], "answer": 1, "exp": "Spots 5, 6, 7, 8 are between them = 4 kids!"}}, {"id": 25, "cat": "Clocks & Calendars", "icon": "📅", "title": "The Magic 7-Day Rule", "heroDesc": "Every 7 days drops you right back onto the exact same day!", "story": "Today is <strong>Monday</strong>. Jump +7 days → Monday. Jump +14 days → Monday. Jump +21 days → Monday!", "tricks": [{"title": "Multiples of 7 = Zero Change", "desc": "Skip 7, 14, 21, 28, 35 whenever you see them!"}, {"title": "Works Backward Too", "desc": "7 days ago was also Monday!"}], "labId": "clock", "miniQ": {"prompt": "If today is Friday, what day will it be after 14 days?", "hint": "14 is 2 full weeks!", "options": ["Thursday", "Friday", "Saturday", "Sunday"], "answer": 1, "exp": "14 ÷ 7 has remainder 0, so it is Friday again!"}}, {"id": 26, "cat": "Clocks & Calendars", "icon": "✂️", "title": "Calendar Remainder Shortcut", "heroDesc": "Divide big day counts by 7 and ONLY count the tiny remainder!", "story": "After <strong>10 days</strong> from Monday: 10 ÷ 7 = 1 week with <strong>remainder 3</strong>. Hop 3 days after Monday: Tue, Wed, <strong>Thursday!</strong>", "tricks": [{"title": "Find Remainder (0–6)", "desc": "Only the leftover days change the weekday."}, {"title": "Fast Subtract", "desc": "For 16 days, subtract 14 → just +2 days!"}], "labId": "clock", "miniQ": {"prompt": "Today is Tuesday. What day will it be in 16 days?", "hint": "16 − 14 = 2 extra days.", "options": ["Wednesday", "Thursday", "Friday", "Saturday"], "answer": 1, "exp": "16 ÷ 7 leaves remainder 2. Two days after Tuesday is Thursday!"}}, {"id": 27, "cat": "Clocks & Calendars", "icon": "⏰", "title": "Minutes to Hours (60-Min Rule)", "heroDesc": "Remember 60 minutes make 1 full hour — never count to 75 minutes!", "story": "A game lasts <strong>75 minutes</strong>. Split it into <strong>60 + 15 = 1 hour 15 minutes</strong>. Now adding it to any clock time is super easy!", "tricks": [{"title": "Split at 60", "desc": "90 min = 1 hr 30 min; 105 min = 1 hr 45 min."}, {"title": "Add Hours First", "desc": "Add full hours first, then hop the extra minutes."}], "labId": "clock", "miniQ": {"prompt": "How many hours and minutes is 90 minutes?", "hint": "Subtract 60 once.", "options": ["1 hr 15 min", "1 hr 20 min", "1 hr 30 min", "1 hr 45 min"], "answer": 2, "exp": "90 = 60 + 30 = 1 hour 30 minutes!"}}, {"id": 28, "cat": "Clocks & Calendars", "icon": "🕒", "title": "Adding Time Across an Hour", "heroDesc": "Cross the :60 mark smoothly without getting tricked!", "story": "Quiz starts at <strong>3:45</strong> and lasts <strong>30 min</strong>. First use 15 min to reach <strong>4:00</strong>. Then add the remaining 15 min → <strong>4:15!</strong>", "tricks": [{"title": "Bridge to O'Clock", "desc": "Jump to the next clean hour first, then add the leftover minutes."}, {"title": "Check After 12:00", "desc": "One hour after 12:00 is 1:00, not 13:00!"}], "labId": "clock", "miniQ": {"prompt": "A movie starts at 2:40 and lasts 30 minutes. End time?", "hint": "20 min gets to 3:00, then 10 more min!", "options": ["2:70", "3:00", "3:10", "3:20"], "answer": 2, "exp": "2:40 + 20m = 3:00; + 10m = 3:10!"}}, {"id": 29, "cat": "Clocks & Calendars", "icon": "📆", "title": "Month Lengths & Leap Years", "heroDesc": "Use the knuckle trick for 30 vs 31 days and remember Feb 29!", "story": "<strong>30 days</strong> have September, April, June, and November! February has 28 days — or <strong>29 days</strong> in a leap year (every 4 years).", "tricks": [{"title": "Leap Year = ÷4", "desc": "2024 and 2028 are leap years; 2026 is not."}, {"title": "Knuckle Trick", "desc": "Bumps = 31 days, valleys = 30 days (except Feb)."}], "labId": "clock", "miniQ": {"prompt": "How many days are in February during a leap year?", "hint": "One extra day!", "options": ["28", "29", "30", "31"], "answer": 1, "exp": "Leap years add 1 extra day to February, making it 29 days!"}}, {"id": 30, "cat": "Magic Operators", "icon": "✨", "title": "Multiply + Add Recipe (a×b + r)", "heroDesc": "Crack the most famous Olympiad mystery button: ★!", "story": "If <strong>2 ★ 3 = 7</strong> and <strong>4 ★ 5 = 21</strong>: multiply first! 2×3 = 6 (+1 = 7), 4×5 = 20 (+1 = 21). Secret rule: <strong>(a × b) + 1</strong>!", "tricks": [{"title": "Try a×b First", "desc": "Compare a×b with the given answer to find the leftover +r."}, {"title": "Verify Clue 2", "desc": "Your recipe MUST match both examples!"}], "labId": "operator", "miniQ": {"prompt": "If a ★ b = (a × b) + 2, what is 3 ★ 4?", "hint": "(3 × 4) + 2", "options": ["12", "13", "14", "16"], "answer": 2, "exp": "12 + 2 = 14!"}}, {"id": 31, "cat": "Magic Operators", "icon": "✖️", "title": "Add Then Double: (a + b) × 2", "heroDesc": "Watch out for recipes that add FIRST before multiplying!", "story": "When a rule says <strong>x # y means 'add, then double'</strong>, put parentheses around adding: <strong>(3 + 4) × 2 = 7 × 2 = 14</strong>!", "tricks": [{"title": "Follow the Words", "desc": "Do the steps in the exact order the sentence describes."}, {"title": "Spot Even Answers", "desc": "If every output is even, doubling (×2) might be hiding at the end!"}], "labId": "operator", "miniQ": {"prompt": "If x # y = (x + y) × 2, what is 5 # 3?", "hint": "Add 5 + 3 first, then multiply by 2!", "options": ["11", "13", "16", "30"], "answer": 2, "exp": "(5 + 3) × 2 = 8 × 2 = 16!"}}, {"id": 32, "cat": "Magic Operators", "icon": "🎭", "title": "Double First + Second (2a + b)", "heroDesc": "Sometimes the first number gets special treatment!", "story": "Try <strong>2a + b</strong> when Clue 1 and Clue 2 are NOT symmetric! Example: 3 ☀ 2 = 8 (6+2), while 2 ☀ 3 = 7 (4+3).", "tricks": [{"title": "Check Order", "desc": "If switching a and b gives a different answer, the first number has a special multiplier!"}], "labId": "operator", "miniQ": {"prompt": "If a ☀ b = 2a + b, what is 4 ☀ 3?", "hint": "Double 4, then add 3!", "options": ["10", "11", "12", "14"], "answer": 1, "exp": "(2 × 4) + 3 = 8 + 3 = 11!"}}, {"id": 33, "cat": "Magic Operators", "icon": "🔀", "title": "Symbol Swap Puzzles (+ means ×)", "heroDesc": "Read the swap key carefully before solving!", "story": "If <strong>'+' means '×'</strong> and <strong>'−' means '+'</strong>, rewrite the expression first: <strong>4 + 3 − 2</strong> becomes <strong>4 × 3 + 2 = 14</strong>!", "tricks": [{"title": "Always Rewrite First", "desc": "Never swap symbols in your head — write the new math line!"}], "labId": "operator", "miniQ": {"prompt": "If '+' means '×', what is 6 + 3?", "hint": "Replace + with ×.", "options": ["9", "12", "18", "3"], "answer": 2, "exp": "6 × 3 = 18!"}}, {"id": 34, "cat": "Magic Operators", "icon": "🏆", "title": "Testing Your Secret Rule", "heroDesc": "Always verify your discovered rule on ALL clues before picking an option!", "story": "Sometimes two different rules match Clue 1 (like 2+3=5 and 2×3−1=5). Testing <strong>Clue 2</strong> immediately proves which rule is the real one!", "tricks": [{"title": "Clue 1 = Guess", "desc": "Clue 1 gives you an idea."}, {"title": "Clue 2 = Proof", "desc": "Clue 2 confirms your rule is 100% right!"}], "labId": "operator", "miniQ": {"prompt": "Which rule works for BOTH (2★3 = 8) and (4★2 = 10)?", "hint": "Test a×b + 2 on both!", "options": ["a + b + 3", "a × b + 2", "2a + b", "a × b"], "answer": 1, "exp": "2×3+2=8 AND 4×2+2=10!"}}, {"id": 35, "cat": "Balance Puzzles", "icon": "⚖️", "title": "Cancel Matching Twins", "heroDesc": "Subtract the smaller clue from the bigger clue to make extra symbols vanish!", "story": "Clue 1: <strong>★ + ★ + ● = 14</strong>. Clue 2: <strong>★ + ● = 9</strong>. Cross out (★ + ●) from both → only <strong>★ = 14 − 9 = 5</strong> remains!", "tricks": [{"title": "Line Up Matching Parts", "desc": "Put equal groups right underneath each other so subtracting is visual."}], "labId": "balance", "miniQ": {"prompt": "★ + ★ + ● = 16 and ★ + ● = 10. What is ★?", "hint": "16 − 10 = ?", "options": ["4", "5", "6", "8"], "answer": 2, "exp": "Crossing out (★ + ● = 10) leaves ★ = 6!"}}, {"id": 36, "cat": "Balance Puzzles", "icon": "🧩", "title": "Plug It Back In!", "heroDesc": "Once you find Symbol #1, drop it into the easier clue to unlock Symbol #2!", "story": "We found <strong>★ = 5</strong>. Put 5 into <strong>★ + ● = 9</strong> → <strong>5 + ● = 9</strong> → so <strong>● = 4!</strong>", "tricks": [{"title": "Pick the Shorter Clue", "desc": "Always substitute into the clue with fewer symbols."}], "labId": "balance", "miniQ": {"prompt": "If ★ + ● = 12 and ★ = 7, what is ●?", "hint": "12 − 7 = ?", "options": ["4", "5", "6", "7"], "answer": 1, "exp": "12 − 7 = 5!"}}, {"id": 37, "cat": "Balance Puzzles", "icon": "🌟", "title": "Same-Symbol Division", "heroDesc": "When three identical stars weigh 18, share equally by dividing!", "story": "If <strong>★ + ★ + ★ = 18</strong>, all three stars are identical! Divide 18 ÷ 3 = <strong>6</strong> each!", "tricks": [{"title": "Count How Many", "desc": "2 twins → ÷2; 3 triplets → ÷3; 4 identical → ÷4."}], "labId": "balance", "miniQ": {"prompt": "● + ● + ● = 21. What is ●?", "hint": "21 ÷ 3 = ?", "options": ["6", "7", "8", "9"], "answer": 1, "exp": "21 ÷ 3 = 7!"}}, {"id": 38, "cat": "Balance Puzzles", "icon": "🚀", "title": "Two-Step Combo Questions", "heroDesc": "Olympiad questions often ask for ★ + ● + ● at the end!", "story": "After finding <strong>★ = 5</strong> and <strong>● = 4</strong>, read the final question carefully: <strong>★ + ● + ● = 5 + 4 + 4 = 13!</strong>", "tricks": [{"title": "Circle What It Asks", "desc": "Don't stop after finding ★ — check if it asks for ● or a combo!"}], "labId": "balance", "miniQ": {"prompt": "If ★ = 6 and ● = 3, what is ★ + ● + ●?", "hint": "6 + 3 + 3", "options": ["9", "12", "15", "18"], "answer": 1, "exp": "6 + 3 + 3 = 12!"}}, {"id": 39, "cat": "Balance Puzzles", "icon": "✅", "title": "Always Check Your Balance!", "heroDesc": "Test your final numbers inside Clue 1 to guarantee 100% accuracy!", "story": "With ★ = 5 and ● = 4, check Clue 1: <strong>5 + 5 + 4 = 14 ✓</strong>. Both sides match — guaranteed right answer!", "tricks": [{"title": "5-Second Check", "desc": "Plugging back in catches tiny subtraction mistakes instantly!"}], "labId": "balance", "miniQ": {"prompt": "If ★=4, ●=2, does ★ + ★ + ● equal 10?", "hint": "Add 4 + 4 + 2!", "options": ["Yes, 10", "No, 8", "No, 12", "No, 6"], "answer": 0, "exp": "4 + 4 + 2 = 10 — perfectly balanced!"}}, {"id": 40, "cat": "Robot Algorithm", "icon": "🤖", "title": "Follow Steps Strictly in Order", "heroDesc": "Computers run Step 1 → Step 2 → Step 3 — never jump ahead!", "story": "Beep-Boop grabs <strong>X = 3</strong>, enters <strong>(+4) → 7</strong>, enters <strong>(×2) → 14</strong>, enters <strong>(−1) → 13</strong>!", "tricks": [{"title": "Write Each Stop", "desc": "Jot down X after every gate so you never forget the new value!"}], "labId": "robot", "miniQ": {"prompt": "Start X = 4 → (+2) → (×3) → (−5) → ?", "hint": "4+2=6, 6×3=18, 18−5=?", "options": ["11", "13", "15", "17"], "answer": 1, "exp": "6 → 18 → 13!"}}, {"id": 41, "cat": "Robot Algorithm", "icon": "📦", "title": "Updating Variable X", "heroDesc": "Think of X as a reusable whiteboard — erase the old number, write the new one!", "story": "When a robot reads <strong>X = X + 5</strong>, it erases the old X and writes the bigger total inside the box.", "tricks": [{"title": "One Box, New Value", "desc": "Always throw away the old X once the new step finishes."}], "labId": "robot", "miniQ": {"prompt": "X starts at 5. Run: X = X + 3, then X = X × 2. New X?", "hint": "5+3=8, then 8×2!", "options": ["11", "13", "16", "18"], "answer": 2, "exp": "8 × 2 = 16!"}}, {"id": 42, "cat": "Robot Algorithm", "icon": "⚡", "title": "Doubling & Tripling Gates", "heroDesc": "Be extra careful when ×2 or ×3 comes AFTER a + step!", "story": "In robot flowcharts, <strong>(3 + 4) then ×2</strong> gives <strong>14</strong> (NOT 11!), because the robot already finished adding before it reached ×2!", "tricks": [{"title": "Left-to-Right Beats BODMAS Here", "desc": "Follow the robot's arrows in order!"}], "labId": "robot", "miniQ": {"prompt": "X = 2 → (+3) → (×3) → ?", "hint": "Add 2+3 first, then multiply by 3!", "options": ["11", "12", "15", "18"], "answer": 2, "exp": "2 + 3 = 5; 5 × 3 = 15!"}}, {"id": 43, "cat": "Robot Algorithm", "icon": "🔁", "title": "Repeat Loops (Do It 3 Times)", "heroDesc": "A loop tells the robot to repeat the same mini-step multiple times!", "story": "If a robot says <strong>'Repeat 3 times: add 4'</strong> starting at 2: 2 → 6 → 10 → <strong>14</strong>! (That's just 2 + 3×4 = 14!)", "tricks": [{"title": "Tick Marks", "desc": "Make 3 quick tally marks so you don't stop at 2 or go to 4!"}], "labId": "robot", "miniQ": {"prompt": "Start at 1. Repeat 3 times: (+5). Final value?", "hint": "1 → 6 → 11 → ?", "options": ["11", "15", "16", "18"], "answer": 2, "exp": "1 + 5 + 5 + 5 = 16!"}}, {"id": 44, "cat": "Robot Algorithm", "icon": "⏪", "title": "Running the Robot Backward", "heroDesc": "Given the END number, undo every gate in reverse to find the Start!", "story": "If <strong>X → (+4) → (×2) → 14</strong>, go backward: 14 <strong>(÷2) → 7</strong>, 7 <strong>(−4) → 3</strong>! Starting X was 3!", "tricks": [{"title": "Reverse Order & Flip Signs", "desc": "+ becomes −, × becomes ÷, starting from the end."}], "labId": "robot", "miniQ": {"prompt": "X → (+3) → (×2) → 10. What was the starting X?", "hint": "10 ÷ 2 = 5, then 5 − 3!", "options": ["1", "2", "3", "4"], "answer": 1, "exp": "10 ÷ 2 = 5; 5 − 3 = 2!"}}, {"id": 45, "cat": "Logic Detective", "icon": "🕵️", "title": "Taller & Shorter Chains (>)", "heroDesc": "Line up names from biggest to smallest as you read each clue!", "story": "Clues: <strong>Zara > Leo</strong>, <strong>Leo > Sam</strong>, <strong>Sam > Maya</strong>. Put them together: <strong>Zara > Leo > Sam > Maya</strong>!", "tricks": [{"title": "Alligator Eats Bigger", "desc": "The wide side of > always faces the taller/bigger person."}], "labId": "detective", "miniQ": {"prompt": "Aarav > Maya, Maya > Diya, Kabir > Aarav. Who is tallest?", "hint": "Kabir > Aarav > Maya > Diya.", "options": ["Kabir", "Aarav", "Maya", "Diya"], "answer": 0, "exp": "Kabir stands at the very top of the chain!"}}, {"id": 46, "cat": "Logic Detective", "icon": "🏁", "title": "Race Finish Orders (1st to 4th)", "heroDesc": "Turn 'before' and 'after' clues into numbered race slots: 1st, 2nd, 3rd, 4th!", "story": "Draw 4 dashes: <strong>1st __  2nd __  3rd __  4th __</strong>. Drop each runner into their slot as soon as you read a clue!", "tricks": [{"title": "Before = Left Slot", "desc": "Finishing 'before' means a smaller rank number (closer to 1st)."}], "labId": "detective", "miniQ": {"prompt": "Liam beat Noah. Noah beat Sam. Who finished 1st?", "hint": "Liam > Noah > Sam.", "options": ["Liam", "Noah", "Sam", "Tie"], "answer": 0, "exp": "Liam finished ahead of everyone — 1st place!"}}, {"id": 47, "cat": "Logic Detective", "icon": "🥪", "title": "'Right Between' Sandwich Clues", "heroDesc": "Glue three friends together when a clue says 'between'!", "story": "If <strong>Elena finished right between Aarav and Maya</strong>, glue them into a 3-piece block: <strong>Aarav — Elena — Maya</strong>!", "tricks": [{"title": "Stick Blocks Together", "desc": "Move the 3-person block around together until it fits the whole puzzle."}], "labId": "detective", "miniQ": {"prompt": "Aarav is 1st, Maya is 3rd, Elena is right between them. Elena's place?", "hint": "Between 1st and 3rd!", "options": ["1st", "2nd", "3rd", "4th"], "answer": 1, "exp": "Elena sits right in 2nd place!"}}, {"id": 48, "cat": "Logic Detective", "icon": "🎯", "title": "Read the Final Question Twice!", "heroDesc": "Avoid the #1 sneaky trap: finding the tallest when it asks for the SHORTEST!", "story": "After building <strong>Zara > Leo > Sam > Maya</strong>, stop and re-read the last 4 words of the question: TALLEST, SHORTEST, 1st, or 2nd?", "tricks": [{"title": "Underline the Keyword", "desc": "Circle TALLEST, SHORTEST, SECOND, or LAST before clicking."}], "labId": "detective", "miniQ": {"prompt": "Zara > Leo > Sam > Maya. Who is the SECOND SHORTEST?", "hint": "Shortest is Maya; right above her is...", "options": ["Zara", "Leo", "Sam", "Maya"], "answer": 2, "exp": "From shortest up: Maya (1st shortest), Sam (2nd shortest)!"}}, {"id": 49, "cat": "Logic Detective", "icon": "❌", "title": "Process of Elimination", "heroDesc": "Even if you aren't sure who IS right, crossing out impossible answers wins!", "story": "If <strong>Zara is NOT shortest</strong> and <strong>Leo is taller than Sam</strong>, cross out Zara and Leo right away — only Sam or Maya can be shortest!", "tricks": [{"title": "Eliminate 2 Fast", "desc": "Crossing out 2 wrong choices instantly doubles your chance to win!"}], "labId": "detective", "miniQ": {"prompt": "Not A, not B, and C > D. Who is the smallest?", "hint": "Only C and D remain!", "options": ["A", "B", "C", "D"], "answer": 3, "exp": "After crossing out A and B, C > D means D is smallest!"}}];
 
   // ===========================
   // 2. SHARED PRNG & WORKSHEET GENERATORS
@@ -1683,7 +1476,7 @@
     const learnedCount = Object.keys(learned).filter(k => learned[k]).length;
     totalStars += learnedCount; // Bonus star for mastering each lesson!
     statStars.textContent = totalStars;
-    statLearned.textContent = `${learnedCount} / 10`;
+    statLearned.textContent = `${learnedCount} / 50`;
     ansProgressText.textContent = `${Object.keys(selectedAnswers).length} / 10 Answered`;
   }
 
@@ -1710,7 +1503,11 @@
   function renderSidebar() {
     sidebarList.innerHTML = "";
     if (activeTab === "learnings") {
+      const lq = (document.getElementById("learnSearchInput")?.value || "").trim().toLowerCase();
+      const lc = document.getElementById("learnCatSelect")?.value || "all";
       LESSONS.forEach(L => {
+        if (lc !== "all" && L.cat !== lc) return;
+        if (lq && !(`${L.id + 1} ${L.title} ${L.cat}`.toLowerCase().includes(lq))) return;
         const el = document.createElement("div");
         el.className = "sheet-item" + (L.id === currentLessonId ? " active" : "");
         const badge = learned[L.id]
@@ -1719,7 +1516,7 @@
         el.innerHTML = `
           <div>
             <div class="title">${L.icon} ${L.title}</div>
-            <div class="sub">Lesson ${L.id + 1} of 10</div>
+            <div class="sub">Lesson ${L.id + 1} of 50 • ${L.cat}</div>
           </div>
           ${badge}
         `;
@@ -2096,7 +1893,7 @@
       <div class="lesson-hero anim-pop">
         <div>
           <div style="font-size:12px; font-weight:800; letter-spacing:1px; text-transform:uppercase; opacity:0.9; margin-bottom:6px;">
-            Lesson ${id + 1} of 10 • LogIQids Concept Guide
+            Lesson ${id + 1} of 50 • ${L.cat}
           </div>
           <h2>${L.icon} ${L.title}</h2>
           <p>${L.heroDesc}</p>
@@ -2324,6 +2121,10 @@
   };
   searchInput.oninput = renderSidebar;
   filterSelect.onchange = renderSidebar;
+  const learnSearchInput = document.getElementById("learnSearchInput");
+  const learnCatSelect = document.getElementById("learnCatSelect");
+  if (learnSearchInput) learnSearchInput.oninput = renderSidebar;
+  if (learnCatSelect) learnCatSelect.onchange = renderSidebar;
 
   // Boot directly onto the 1st Tab: Learnings & Lessons!
   loadSheet(1);
